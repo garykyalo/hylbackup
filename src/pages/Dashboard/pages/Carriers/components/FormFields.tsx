@@ -1,0 +1,65 @@
+export const CarrierDetails = [
+  {
+    name: "carrier_name",
+    label: "Carrier Name",
+    placeholder: "e.g. Swift Freight LLC",
+    required: true,
+  },
+  {
+    name: "mc_number",
+    label: "MC Number",
+    placeholder: "e.g. 884421",
+    required: false,
+  },
+  {
+    name: "usdot",
+    label: "USDOT",
+    placeholder: "e.g. 3112940",
+    type: "number",
+    required: true,
+  },
+  {
+    name: "email",
+    label: "Email",
+    placeholder: "dispatch@carrier.com",
+    type: "email",
+    required: true,
+  },
+  {
+    name: "phonenumber",
+    label: "Phone Number",
+    placeholder: "(504) 321-4567",
+    type: "tel",
+    required: true,
+  },
+  {
+    name: "street",
+    label: "Street",
+    placeholder: "123 Main St",
+    required: true,
+  },
+  {
+    name: "city",
+    label: "City",
+    placeholder: "New Orleans",
+    required: true,
+  },
+  {
+    name: "state",
+    label: "State",
+    placeholder: "LA",
+    required: true,
+  },
+  {
+    name: "zip",
+    label: "ZIP",
+    placeholder: "70032",
+    required: true,
+  },
+  {
+    name: "country",
+    label: "Country",
+    placeholder: "US",
+    required: false,
+  },
+];

@@ -1,0 +1,57 @@
+#others
+DFD.txt
+rough.txt
+usecase.txt
+deploy.sh
+nginx.conf
+notes.txt
+nginx.sh
+test.tsx
+
+
+# Node modules
+test.js
+node_modules/
+
+
+# Build output
+dist/
+build/
+
+# Local env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor directories and files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Mac / Linux / Windows system files
+.DS_Store
+Thumbs.db
+
+# Test coverage
+coverage/
+
+# Optional npm cache folder
+.npm
+
+# Tailwind / PostCSS cache
+.postcssrc.js
+.tailwind.config.js
+
+# Misc
+*.log

@@ -1,0 +1,177 @@
+.sidebar-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 280px;
+  background-color: var(--wa-white);
+  border-right: 1px solid var(--wa-border);
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+}
+
+.main-content {
+  margin-left: 280px;
+  min-height: 100vh;
+  background-color: var(--wa-gray-bg);
+}
+
+/* dashboard */
+.dash-wrap {
+  padding: 2rem;
+  font-family: "DM Sans", sans-serif;
+  background: #f5f6fa;
+  min-height: 100vh;
+}
+
+/* Header */
+.dash-header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #0f1623;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.dash-header p {
+  font-size: 1rem;
+  color: #8a92a6;
+  margin: 0.2rem 0 0;
+}
+
+/* Stats Cards */
+/* Stat Cards */
+.stat-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.4rem 1.6rem;
+  border: 1px solid #eaecf0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: box-shadow 0.2s;
+}
+.stat-card:hover {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+}
+.stat-card .label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #8a92a6;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.5rem;
+}
+.stat-card .value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0f1623;
+  font-family: "DM Mono", monospace;
+  line-height: 1;
+}
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.icon-blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+.icon-yellow {
+  background: #fefce8;
+  color: #ca8a04;
+}
+.icon-green {
+  background: #f0fdf4;
+  color: #16a34a;
+}
+.icon-gray {
+  background: #f8fafc;
+  color: #64748b;
+}
+
+/* AgentsTable.css */
+.table-wrapper {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.table-head {
+  background-color: #f8f9fa;
+}
+.th-style {
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6c757d;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.td-text {
+  font-size: 14px;
+}
+.badge-active {
+  background-color: #d1fae5;
+  color: #065f46;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.badge-pending {
+  background-color: #fef3c7;
+  color: #92400e;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+/* Carrier Modal*/
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+}
+
+.modal-box {
+  width: 40%;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .sidebar-container {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-container.open {
+    transform: translateX(0);
+  }
+
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+.main-content {
+  margin-left: 280px;
+  min-height: 100vh;
+  background-color: var(--wa-gray-bg);
+  transition: margin-left 0.3s ease;
+}

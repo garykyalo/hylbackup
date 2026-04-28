@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --wa-teal: #075e54;
+  --wa-blue: #34b7f1;
+  --wa-gray-bg: #f0f2f5;
+  --wa-chat-bg: #e5ddd5;
+  --wa-white: #ffffff;
+  --wa-border: #e9edef;
+  --wa-text-primary: #111b21;
+  --wa-text-secondary: #667781;
+
+  width: 100%;
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  line-height: 1.5;
+  color: var(--wa-text-primary);
+  background-color: var(--wa-gray-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body a {
+  text-decoration: none !important;
+}
+
+/* Utility classes for elements needing 4+ Tailwind classes */
+.sidebar-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 280px;
+  background-color: var(--wa-white);
+  border-right: 1px solid var(--wa-border);
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+}
+
+.main-content {
+  margin-left: 280px;
+  min-height: 100vh;
+  background-color: var(--wa-gray-bg);
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .sidebar-container {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-container.open {
+    transform: translateX(0);
+  }
+
+  .main-content,
+  .chat-layout {
+    margin-left: 0;
+    width: 100%;
+  }
+}
