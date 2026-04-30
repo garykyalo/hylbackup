@@ -1,6 +1,6 @@
 import { SectionCard, FormRow } from "../../../components/UIElements";
-import { DIMENSION_FIELDS, ITEM_FIELDS } from "./FormField";
-
+import { DIMENSION_FIELDS, ITEM_FIELDS } from "../AddOrder/FormField";
+import { SegmentedControl } from "../../../../../UIElements/SegmentCOntrol";
 export default function VehicleInfo({
   data,
   onChange,
@@ -86,44 +86,16 @@ export default function VehicleInfo({
       })}
 
       {/* ── Vehicle  RUns  ───────────────────────────────────── */}
-
       <FormRow label="Does Vehicle Run">
-        <div
-          className="d-flex gap-0"
-          style={{
-            border: "1px solid #dee2e6",
-            borderRadius: "8px",
-            overflow: "hidden",
-            width: "fit-content",
-          }}
-        >
-          {[
-            { label: "Yes", value: true },
-            { label: "No", value: false },
-          ].map(({ label, value }) => {
-            const active = (data.runs ?? true) === value;
-            const activeColor = value ? "#198754" : "#dc3545";
-            return (
-              <button
-                key={label}
-                type="button"
-                className="btn btn-sm px-4"
-                style={{
-                  fontSize: "13px",
-                  fontWeight: 500,
-                  borderRadius: 0,
-                  border: "none",
-                  backgroundColor: active ? activeColor : "#fff",
-                  color: active ? "#fff" : "#495057",
-                  transition: "all 0.15s ease",
-                }}
-                onClick={() => onChange?.({ ...data, runs: value })}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedControl
+          options={[
+            { label: "Yes", value: "yes" },
+            { label: "No", value: "no" },
+          ]}
+          value={data.runs ? "yes" : "no"}
+          onChange={(val) => onChange?.({ ...data, runs: val === "yes" })}
+          semantic
+        />
       </FormRow>
     </SectionCard>
   );

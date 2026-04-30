@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { SectionCard, SecondaryButton } from "../../../components/UIElements";
 import { ModalShell } from "../../../components/UIElements";
-import StepFlow, { FlowStep } from "./StepsWrapper";
-import VehicleInfo from "../AddOrder/VehicleInfo";
-import { ItemAddressStep } from "./AddressBlock";
+import StepFlow, { FlowStep } from "../AddOrder/StepsWrapper";
+import VehicleInfo from "./VehicleInfo";
+import { ItemAddressStep } from "../AddOrder/AddressBlock";
 import { validateAddress, validateVehicleInfo } from "../OrderUtils";
-import { FormFieldType, ORDER_ITEM } from "./FormField";
+import { FormFieldType, ORDER_ITEM } from "../AddOrder/FormField";
 
 // ─────────────────────────────────────────────────────────────────────────────
 export default function AddOrderItem({

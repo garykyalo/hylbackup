@@ -9,7 +9,7 @@ import { invokeFunction } from "../../../../Helpers/utils";
 
 import CustomerInfo from "./AddOrder/Customerinfo";
 import PaymentInfo from "./AddOrder/Paymentinfo";
-import OrderItems from "./AddOrder/OrderItems";
+import OrderItems from "./orderItems/AddOrderItems";
 import AddressBlock from "./AddOrder/AddressBlock";
 import AgreementType from "./AddOrder/AgreementType";
 import { validateAddress } from "./OrderUtils";

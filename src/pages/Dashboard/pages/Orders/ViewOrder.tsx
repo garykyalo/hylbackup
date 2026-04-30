@@ -1,41 +1,61 @@
 import { useParams } from "react-router-dom";
 import OrderHeader from "./components/OrderHeader";
-import ShipmentDetails from "./ViewOrder/ShipmentDetails";
 import { DataState } from "../../components/LoadState";
 import { useOrderById } from "../../Context";
-
 import CarrierInfo from "./ViewOrder/Carrierinfo/Carrierinfo";
 
 import Documents from "./ViewOrder/Documents/Documents";
-import ViewOrderItems from "./ViewOrder/ViewOrderItems";
+import ViewOrderItems from "./orderItems/ViewOrderItems";
+import { useQueryClient } from "@tanstack/react-query";
+
+import OtherInfoCard from "./ViewOrder/OtherInfo";
+import RouteInfo from "./ViewOrder/RouteInfo";
+import ShipperInfo from "./ViewOrder/ShipperInfo";
+import TariffInfo from "./ViewOrder/TarrifInfo";
+
+import { invokeFunction } from "../../../../Helpers/utils";
+import { updateCache } from "../../Context";
 
 export default function ViewOrder() {
-  const { orderid } = useParams();
+  const queryClient = useQueryClient();
 
+  const { orderid } = useParams();
   const { order, isLoading } = useOrderById(orderid!);
   //── Handles no carrier and loading ────────────────────────────────────────────────────────────
   if (isLoading || !order) {
     return <DataState isLoading={isLoading} data={order} title="Order" />;
   }
-  //── Mode and buttons ────────────────────────────────────
-  const mode = "view";
-  const handleRateCon = () => {};
-  //── Handles no carrier and loading ────────────────────────────────────
+  //──  handle save after edit ─────────────────────────────────────────────────
+  console.log("order", order);
+
+  const handleSave = async (data: any) => {
+    try {
+      const { action = "edit_order", ...rest } = data;
+      const result = await invokeFunction({ action: action, data: rest });
+      updateCache(queryClient, ["orders"], [result]);
+    } catch (err) {
+      throw err;
+    } finally {
+    }
+  };
+  //─────────────────────────────────────────────────────────────────────────────────────────
   return (
     <>
       <div>
-        <OrderHeader
-          mode={mode}
-          primaryLabel="Send Rate Con"
-          onPrimaryAction={handleRateCon}
-        />
+        <OrderHeader />
         <div className="row g-3">
           {/* ── LEFT COLUMN ── */}
           <div className="col-12 col-lg-8">
-            {/* Shipment Details */}
-            <ShipmentDetails />
-            {/* Stops */}
-            <ViewOrderItems />
+            <div className="row">
+              <ShipperInfo order={order} />
+
+              <div className="col-6">
+                <TariffInfo order={order} onSave={handleSave} />
+                <OtherInfoCard order={order} onSave={handleSave} />
+              </div>
+
+              <RouteInfo order={order} onSave={handleSave} />
+            </div>
           </div>
           {/* ── RIGHT COLUMN ── */}
           <div className="col-12 col-lg-4">
@@ -44,6 +64,7 @@ export default function ViewOrder() {
             {/* Documents */}
             <Documents />
           </div>
+          <ViewOrderItems order={order} />
         </div>
       </div>
     </>

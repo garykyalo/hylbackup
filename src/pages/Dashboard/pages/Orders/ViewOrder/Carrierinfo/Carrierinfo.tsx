@@ -73,7 +73,23 @@ export default function CarrierPanel() {
   // ─── Component ───────────────────────────────────────────────────────────
 
   return (
-    <SectionCard title="Carrier">
+    <SectionCard
+      title="Carrier"
+      actions={
+        <span
+          style={{
+            fontSize: 12,
+            color: "#1a3a5c",
+            cursor: "pointer",
+            fontWeight: 500,
+          }}
+          onClick={() => setShowModal(true)}
+        >
+          <i className="bi bi-arrow-left-right me-1" />
+          Change Carrier
+        </span>
+      }
+    >
       <div
         className="fw-semibold mb-1"
         style={{ color: "#1a3a5c", fontSize: "15px" }}
@@ -96,6 +112,13 @@ export default function CarrierPanel() {
         <CoiBadge carrier={carrier} />
         <AgreementBadge carrier={carrier} />
       </div>
+      {showModal && (
+        <AssignCarrierModal
+          onClose={() => setShowModal(false)}
+          onAssign={handleAssign}
+          isAssigning={isAssigning}
+        />
+      )}
     </SectionCard>
   );
 }

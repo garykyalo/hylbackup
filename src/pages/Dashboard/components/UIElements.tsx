@@ -95,18 +95,24 @@ export const SecondaryButton = ({
   label,
   icon,
   onClick,
+  disabled = false,
+  isLoading = false,
 }: {
   label: string;
   icon: string;
   onClick: () => void;
+  disabled?: boolean;
+  isLoading?: boolean;
 }) => (
   <button
     type="button"
     className="btn btn-outline-secondary d-flex align-items-center gap-2"
-    style={{ fontSize: "14px" }}
+    style={{ fontSize: "14px", opacity: disabled || isLoading ? 0.6 : 1 }}
     onClick={onClick}
+    disabled={disabled || isLoading}
   >
-    <i className={`bi ${icon}`}></i> {label}
+    <i className={`bi ${isLoading ? "bi-hourglass-split" : icon}`}></i>
+    {label}
   </button>
 );
 

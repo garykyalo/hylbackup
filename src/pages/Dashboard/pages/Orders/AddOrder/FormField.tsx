@@ -3,6 +3,7 @@ export type ItemType = Record<string, any>;
 export type FormFieldType = Record<string, any>;
 
 export const ORDER_ITEM: ItemType = {
+  weight: "",
   length: "",
   width: "",
   height: "",

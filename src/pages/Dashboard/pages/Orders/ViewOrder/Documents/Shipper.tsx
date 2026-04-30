@@ -43,71 +43,80 @@ export default function ShipperAgreement() {
   // ── State 1: Send ──────────────────────────────────────────────────────
   if (order.status === "ratecon_signed")
     return (
-      <button
-        className="btn text-white fw-medium w-100 p-2 d-flex align-items-center justify-content-center gap-2"
-        style={{
-          backgroundColor: isSending ? "#6c757d" : "#1a3a5c",
-          fontSize: 14,
-        }}
-        onClick={handleSend}
-        disabled={isSending}
-      >
-        <i className={`bi ${isSending ? "bi-hourglass-split" : "bi-send"}`} />
-        {isSending ? "Processing..." : "Send Shipper Agreement"}
-      </button>
+      <>
+        <button
+          className="btn text-white fw-medium w-100 p-2 d-flex align-items-center justify-content-center gap-2"
+          style={{
+            backgroundColor: isSending ? "#6c757d" : "#1a3a5c",
+            fontSize: 14,
+          }}
+          onClick={handleSend}
+          disabled={isSending}
+        >
+          <i className={`bi ${isSending ? "bi-hourglass-split" : "bi-send"}`} />
+          {isSending ? "Processing..." : "Send Shipper Agreement"}
+        </button>
+        <hr />
+      </>
     );
 
   // ── State 2: Awaiting ──────────────────────────────────────────────────
   if (order.status === "shipper_sent")
     return (
-      <div
-        className="d-flex align-items-center gap-2 text-muted"
-        style={{ fontSize: 13 }}
-      >
-        <i className="bi bi-clock text-warning" /> Shipper Agreement Sent —
-        awaiting signature
-      </div>
+      <>
+        <div
+          className="d-flex align-items-center gap-2 text-muted"
+          style={{ fontSize: 13 }}
+        >
+          <i className="bi bi-clock text-warning" /> Shipper Agreement Sent —
+          awaiting signature
+        </div>
+        <hr />
+      </>
     );
 
   // ── State 3: Download ──────────────────────────────────────────────────
   return (
-    <div
-      className="d-flex align-items-center gap-3 p-3"
-      style={{
-        border: "0.5px solid #dee2e6",
-        borderRadius: 10,
-        backgroundColor: "#fff",
-      }}
-    >
+    <>
       <div
-        className="d-flex align-items-center justify-content-center rounded flex-shrink-0"
-        style={{ width: 34, height: 34, backgroundColor: "#ede9fe" }}
-      >
-        <i
-          className="bi bi-file-earmark-person"
-          style={{ color: "#5b21b6", fontSize: 15 }}
-        />
-      </div>
-      <div className="flex-grow-1">
-        <div className="fw-medium" style={{ fontSize: 13, color: "#1a3a5c" }}>
-          Shipper Agreement PDF
-        </div>
-        <div className="text-muted" style={{ fontSize: 11 }}>
-          Agreement PDF
-        </div>
-      </div>
-      <span
-        className="flex-shrink-0"
+        className="d-flex align-items-center gap-3 p-3"
         style={{
-          fontSize: 12,
-          color: "#065f46",
-          fontWeight: 500,
-          cursor: "pointer",
+          border: "0.5px solid #dee2e6",
+          borderRadius: 10,
+          backgroundColor: "#fff",
         }}
-        onClick={DownloadFile}
       >
-        <i className="bi bi-download me-1" /> Download
-      </span>
-    </div>
+        <div
+          className="d-flex align-items-center justify-content-center rounded flex-shrink-0"
+          style={{ width: 34, height: 34, backgroundColor: "#ede9fe" }}
+        >
+          <i
+            className="bi bi-file-earmark-person"
+            style={{ color: "#5b21b6", fontSize: 15 }}
+          />
+        </div>
+        <div className="flex-grow-1">
+          <div className="fw-medium" style={{ fontSize: 13, color: "#1a3a5c" }}>
+            Shipper Agreement PDF
+          </div>
+          <div className="text-muted" style={{ fontSize: 11 }}>
+            Agreement PDF
+          </div>
+        </div>
+        <span
+          className="flex-shrink-0"
+          style={{
+            fontSize: 12,
+            color: "#065f46",
+            fontWeight: 500,
+            cursor: "pointer",
+          }}
+          onClick={DownloadFile}
+        >
+          <i className="bi bi-download me-1" /> Download
+        </span>
+      </div>
+      <hr />
+    </>
   );
 }

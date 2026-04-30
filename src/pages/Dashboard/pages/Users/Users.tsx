@@ -13,7 +13,10 @@ export default function UsersPage() {
   /////////////////////////////////////////////////////////////
   const fetchUsers = async () => {
     const { data, error } = await supabase.from("users").select("*");
-    if (error) if (data) setUsers(data);
+    if (error) {
+      console.log(error);
+    }
+    if (data) setUsers(data);
   };
 
   useEffect(() => {

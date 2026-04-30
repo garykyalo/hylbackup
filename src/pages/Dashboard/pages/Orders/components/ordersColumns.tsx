@@ -1,12 +1,6 @@
-import { OrderStatusBadge } from "../OrderUtils";
+import { OrderStatusBadge, fmt } from "../OrderUtils";
 
-// ─────────── Calculate  tarrif display───────────────────────────────────────
-const fmt = (n?: number | null) =>
-  n == null || isNaN(n) || n === 0
-    ? "—"
-    : "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2 });
-
-// ─────────── Calculate  tarrif display───────────────────────────────────────
+// ─────────── Get Orders ───────────────────────────────────────
 
 export const getOrderColumns = (navigate: any) => [
   {

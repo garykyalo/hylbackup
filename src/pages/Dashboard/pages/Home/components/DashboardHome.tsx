@@ -30,6 +30,13 @@ export default function DashboardHome() {
   // ───────────────────────────────────────────────────────────────────────
   const { data: orders = [] } = useOrdersContext();
 
+  const lastFiveOrders = [...orders]
+    .sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    )
+    .slice(0, 5);
+
   const columns = getOrderColumns(navigate);
   // ───────────────────────────────────────────────────────────────────────
   return (
@@ -103,7 +110,7 @@ export default function DashboardHome() {
         </div>
 
         <div className="table-responsive">
-          <TableLayout rows={orders} columns={columns} />
+          <TableLayout rows={lastFiveOrders} columns={columns} />
         </div>
       </div>
     </div>

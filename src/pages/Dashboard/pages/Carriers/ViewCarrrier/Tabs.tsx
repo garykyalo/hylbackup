@@ -3,7 +3,6 @@ import CarrierProfile from "./Profile";
 import Insurance from "./Insurance";
 import CarrierOrders from "./CarrierOrders";
 import W9 from "./W9";
-import CarrierAgreements from "./Agreements";
 import { useCarrierByUsdot } from "../../../Context";
 import { useParams } from "react-router-dom";
 import { getCoiStatus } from "../Helpers";
@@ -27,12 +26,7 @@ const tabs = [
     icon: "bi-file-earmark-text",
     content: <W9 />,
   },
-  {
-    key: "agreements",
-    label: "Agreements",
-    icon: "bi-file-earmark-richtext",
-    content: <CarrierAgreements />,
-  },
+
   {
     key: "orders",
     label: "Orders",
