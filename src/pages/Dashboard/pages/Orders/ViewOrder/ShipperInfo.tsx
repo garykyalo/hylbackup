@@ -13,15 +13,13 @@ export default function ShipperInfo({ order }: { order: any }) {
 
   return (
     <>
-      <div className="col-6">
-        <SectionCard title="Shipment Details">
-          {shipperdetails.map((f) => (
-            <div className="mb-2" key={f.label}>
-              <InfoField label={f.label} value={f.value} />
-            </div>
-          ))}
-        </SectionCard>
-      </div>
+      <SectionCard title="Shipment Details">
+        {shipperdetails.map((f) => (
+          <div className="mb-2" key={f.label}>
+            <InfoField label={f.label} value={f.value} />
+          </div>
+        ))}
+      </SectionCard>
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SectionCard } from "../../../components/UIElements";
-import { InfoField, InlineEditActions, fmt } from "../OrderUtils";
+import { InfoField, fmt } from "../OrderUtils";
+import { InlineEditActions } from "../../../components/EditButtons";
 
 const inputStyle: React.CSSProperties = {
   width: "100%",

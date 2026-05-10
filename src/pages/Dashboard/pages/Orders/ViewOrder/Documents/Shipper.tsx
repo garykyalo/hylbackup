@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { useOrderById, updateCache } from "../../../../Context";
+import { useOrderById } from "../../../../../../Helpers/Orders";
+import { updateCache } from "../../../../../../Helpers/Cache";
 import {
   invokeFunction,
   handleDownload,
@@ -13,9 +14,14 @@ export default function ShipperAgreement() {
   const queryClient = useQueryClient();
   const [isSending, setIsSending] = useState(false);
 
-  const HIDDEN = ["new", "carrier_assigned", "ratecon_sent"];
+  const NotSigned = [
+    "new",
+    "carrier_assigned",
+    "ratecon_sent",
+    "ratecon_signed",
+  ];
 
-  if (!order || HIDDEN.includes(order.status)) return null;
+  if (!order) return null;
 
   const handleSend = async () => {
     setIsSending(true);
@@ -41,7 +47,7 @@ export default function ShipperAgreement() {
   };
 
   // ── State 1: Send ──────────────────────────────────────────────────────
-  if (order.status === "ratecon_signed")
+  if (NotSigned.includes(order.status))
     return (
       <>
         <button

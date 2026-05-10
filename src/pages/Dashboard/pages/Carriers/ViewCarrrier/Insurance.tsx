@@ -1,16 +1,14 @@
 import { SectionCard } from "../../../components/UIElements";
-import {
-  useCarrierInsurance,
-  useCarrierByUsdot,
-  addToCache,
-} from "../../../Context";
+import { useCarrierByUsdot } from "../../../../../Helpers/Carriers";
+import { addToCache } from "../../../../../Helpers/Cache";
+
 import { useParams } from "react-router-dom";
 import {
   handleDownload,
   uploadDoc,
   invokeFunction,
 } from "../../../../../Helpers/utils";
-import { DataState } from "../../../components/LoadState";
+
 import { DocRow } from "./HistoryCard";
 import { useState } from "react";
 import { UploadCard } from "./UploadCard";
@@ -20,7 +18,8 @@ import { useQueryClient } from "@tanstack/react-query";
 export default function Insurance() {
   const { usdot } = useParams();
   const { carrier } = useCarrierByUsdot(usdot!);
-  const { coidata, isLoading } = useCarrierInsurance(carrier.id);
+  //const { coidata, isLoading } = useCarrierInsurance(carrier.id);
+  const coidata = carrier.cois;
   const [date, setDate] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const today = new Date().toISOString().split("T")[0];
@@ -57,16 +56,10 @@ export default function Insurance() {
     <div className="row g-3">
       <div className="col-12 col-lg-7">
         <SectionCard title="COI History">
-          {!coidata || isLoading ? (
-            <DataState
-              isLoading={isLoading}
-              data={coidata}
-              title="COI Details"
-            />
-          ) : coidata.length === 0 ? (
+          {!coidata || coidata.length === 0 ? (
             <p className="text-muted small mb-3">No COI History.</p>
           ) : (
-            coidata.map((coi, index) => (
+            coidata.map((coi: any, index: any) => (
               <DocRow
                 key={coi.id}
                 icon="bi-file-earmark-pdf"

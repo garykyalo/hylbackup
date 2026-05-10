@@ -2,21 +2,19 @@ import { useState } from "react";
 import { FormRow, SectionCard } from "../../../components/UIElements";
 import { CarrierDetails } from "./FormFields";
 import SearchCarriers from "./CarrierSearch";
-import { invokeFunction } from "../../../../../Helpers/utils";
-import { addToCache, updateCache } from "../../../Context";
-import { useQueryClient } from "@tanstack/react-query";
 import { PrimaryButton, SecondaryButton } from "../../../components/UIElements";
+import { useAction } from "../../../../../Helpers/utils";
 
 export default function AddCarrier({
   setShowModal,
-  setSuccessMsg,
+  setNewCarrier,
 }: {
   setShowModal: (show: boolean) => void;
-  setSuccessMsg: (msg: string) => void;
+  setNewCarrier: (carrier: { name: string; usdot: string } | null) => void;
 }) {
-  const queryClient = useQueryClient();
   const [showFields, setShowFields] = useState(false);
-  const [isAddingCarrier, setIsAddingCarrier] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   const [carrierData, setCarrierData] = useState({
     carrier_name: "",
     mc_number: "",
@@ -34,19 +32,24 @@ export default function AddCarrier({
     setCarrierData((prev) => ({ ...prev, [name]: value }));
   };
   //─────── Handle Submit ────────────────────────────────────────
+  const { handleAction, loadingAction } = useAction(["carriers"]);
+  const isAddingCarrier = loadingAction === "adding";
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsAddingCarrier(true);
     try {
-      const result = await invokeFunction({
-        action: "add_carrier",
-        data: carrierData,
-      });
-      addToCache(queryClient, ["carriers"], result);
-      setSuccessMsg(carrierData.carrier_name);
-    } finally {
-      setIsAddingCarrier(false);
+      const result = await handleAction(
+        "add_carrier",
+        carrierData,
+        "adding",
+        "add",
+      );
+      setNewCarrier({ name: result.carrier_name, usdot: result.usdot });
       setShowModal(false);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "An unexpected error occurred",
+      );
     }
   };
 
@@ -77,6 +80,14 @@ export default function AddCarrier({
                 )
               }
             >
+              {error && (
+                <div
+                  className="alert alert-danger py-2"
+                  style={{ fontSize: "14px" }}
+                >
+                  {error}
+                </div>
+              )}
               {!showFields ? (
                 <SearchCarriers
                   setFormData={setCarrierData}

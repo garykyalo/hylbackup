@@ -1,23 +1,9 @@
 export function AuthLogo() {
   return (
     <div className="text-center mb-3">
-      <div
-        className="d-inline-block px-4 py-2 rounded mb-2"
-        style={{ backgroundColor: "#1a3a5c" }}
-      >
-        <span
-          className="text-white fw-bold fs-4"
-          style={{ letterSpacing: "0.15em" }}
-        >
-          HYL
-        </span>
+      <div className="border-b border-[var(--wa-border)]">
+        <img src="/Logo-HYL-Color-Vert-web.png" alt="HYL Portal" />
       </div>
-      <p
-        className="text-uppercase fw-medium small mb-0"
-        style={{ color: "#1a3a5c", letterSpacing: "0.1em" }}
-      >
-        Logistics Portal
-      </p>
     </div>
   );
 }
@@ -25,7 +11,7 @@ export function AuthLogo() {
 export function AuthFooter() {
   return (
     <p className="text-center text-muted small mt-3">
-      © {new Date().getFullYear()} HYL Logistics LLC. All rights reserved.
+      © {new Date().getFullYear()} HYL LLC. All rights reserved.
     </p>
   );
 }
@@ -43,7 +29,6 @@ export function AuthShell({
         minHeight: "100vh",
         backgroundColor: "#f0f2f5",
         display: "flex",
-        alignItems: "center",
         justifyContent: "center",
         padding: "1.5rem 1rem",
       }}

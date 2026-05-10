@@ -4,7 +4,7 @@ import { SectionCard } from "../../../components/UIElements";
 import ItemCardUI from "./ItemCardUI";
 import EditItemModal from "./editItemModal";
 import { invokeFunction } from "../../../../../Helpers/utils";
-import { updateCache } from "../../../Context";
+import { updateCache } from "../../../../../Helpers/Cache";
 import AddOrderItem from "./addItemModal";
 import { pickAddress } from "../AddOrder/AddressBlock";
 

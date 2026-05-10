@@ -1,7 +1,6 @@
 import { OrderStatusBadge, fmt } from "../OrderUtils";
 
 // ─────────── Get Orders ───────────────────────────────────────
-
 export const getOrderColumns = (navigate: any) => [
   {
     header: "Order #",
@@ -23,26 +22,45 @@ export const getOrderColumns = (navigate: any) => [
   {
     header: "Origin",
     render: (order: any) =>
-      [order.origin_address, order.origin_city, order.origin_state]
+      [order.origin_city, order.origin_state, order.origin_zip]
         .filter(Boolean)
-        .join(", "),
+        .join("  "),
   },
   {
     header: "Destination",
     render: (order: any) =>
-      [
-        order.destination_address,
-        order.destination_city,
-        order.destination_state,
-      ]
+      [order.destination_city, order.destination_state, order.destination_zip]
         .filter(Boolean)
-        .join(", "),
+        .join("  "),
   },
-  { header: "Carrier", render: (order: any) => order.carrier_id ?? "—" },
+  {
+    header: "Assigned Agent",
+    render: (order: any) => order.agents?.name ?? "—",
+  },
+  {
+    header: "Carrier",
+    render: (order: any) => order.carriers?.carrier_name ?? "—",
+  },
+
   { header: "Tariff", render: (order: any) => fmt(order.total_tariff) },
   { header: "Carrier Pay", render: (order: any) => fmt(order.carrier_pay) },
   { header: "Broker Fee", render: (order: any) => fmt(order.broker_fee) },
-  { header: "Status", render: (order: any) => OrderStatusBadge(order.status) },
+  {
+    header: "Shipper Status",
+    render: (order: any) => (
+      <OrderStatusBadge
+        status={order.shipper_agreement?.status ?? "Not Sent"}
+      />
+    ),
+  },
+  {
+    header: "RateCon Status",
+    render: (order: any) => (
+      <OrderStatusBadge
+        status={order.ratecon_agreement?.status ?? "Not Sent"}
+      />
+    ),
+  },
   {
     header: "",
     render: (order: any) => (

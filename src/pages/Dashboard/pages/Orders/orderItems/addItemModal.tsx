@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { SectionCard, SecondaryButton } from "../../../components/UIElements";
-import { ModalShell } from "../../../components/UIElements";
+
 import StepFlow, { FlowStep } from "../AddOrder/StepsWrapper";
 import VehicleInfo from "./VehicleInfo";
 import { ItemAddressStep } from "../AddOrder/AddressBlock";
@@ -57,25 +57,30 @@ export default function AddOrderItem({
   ];
 
   return (
-    <ModalShell onClose={onClose} width="800px">
-      <SectionCard
-        title="Add Order Item"
-        className="mb-0 border-0 shadow-none"
-        actions={
-          <SecondaryButton
-            label="Cancel"
-            icon="bi-x-circle"
-            onClick={onClose}
-          />
-        }
+    <div className="overlay">
+      <div
+        className="modal-box bg-white p-4"
+        onClick={(e) => e.stopPropagation()}
       >
-        <StepFlow
-          steps={steps}
-          onSubmit={() => onSave(draft)}
-          submitLabel="Add Item"
-          contentWidth="col-12"
-        />
-      </SectionCard>
-    </ModalShell>
+        <SectionCard
+          title="Add Order Item"
+          className="mb-0 border-0 shadow-none"
+          actions={
+            <SecondaryButton
+              label="Cancel"
+              icon="bi-x-circle"
+              onClick={onClose}
+            />
+          }
+        >
+          <StepFlow
+            steps={steps}
+            onSubmit={async () => onSave(draft)}
+            submitLabel="Add Item"
+            contentWidth="col-12"
+          />
+        </SectionCard>
+      </div>
+    </div>
   );
 }

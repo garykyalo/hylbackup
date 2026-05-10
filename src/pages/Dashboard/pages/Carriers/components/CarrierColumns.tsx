@@ -25,7 +25,7 @@ const companyNameCol = {
         {carrier.carrier_name}
       </span>
       <div className="text-muted" style={{ fontSize: "11px" }}>
-        {carrier.address}
+        {carrier.address?.city}, {carrier.address?.state} {carrier.address?.zip}
       </div>
     </>
   ),

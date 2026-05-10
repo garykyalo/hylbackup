@@ -141,36 +141,3 @@ export function AlertMessage({
     </div>
   );
 }
-
-//─────────── Modal Shell  ──────────────────────────────────────────────
-
-export function ModalShell({
-  onClose,
-  width = "480px",
-  children,
-}: {
-  onClose: () => void;
-  width?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
-      style={{ backgroundColor: "rgba(0,0,0,0.5)", zIndex: 1050 }}
-      onClick={onClose}
-    >
-      <div
-        className="bg-white"
-        style={{
-          width,
-          borderRadius: "12px",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
-          overflow: "hidden",
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}

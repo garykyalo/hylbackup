@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { Session } from "@supabase/supabase-js";
-import { supabase } from "../../Helpers/utils";
-
+import { supabase } from "../../Helpers/supabase";
+import { Navigate } from "react-router-dom";
+// ──────────────────────────────────────────────────────────────────────────────────────
 const AuthContext = createContext<{
   session: Session | null;
   profile: any | null;
@@ -20,7 +21,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       if (session) {
         const { data, error } = await supabase
-          .from("users")
+          .from("agents")
           .select("*")
           .eq("id", session.user.id)
           .single();
@@ -44,4 +45,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+// ───────Use Auth───────────────────────────────────────────────────────────────────────────────
 export const useAuth = () => useContext(AuthContext);
+
+// ──────── Admin Routes  ──────────────────────────────────────────────────────────────────────────────
+export function AdminRoute({ children }: { children: React.ReactNode }) {
+  const { profile } = useAuth();
+  if (profile?.role !== "admin") return <Navigate to="/dashboard" replace />;
+  return <>{children}</>;
+}

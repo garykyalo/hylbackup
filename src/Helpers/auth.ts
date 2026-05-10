@@ -1,11 +1,13 @@
-import { supabase } from "./utils";
+import { supabase } from "./supabase";
 //////////////////////////
 export const handleLogin = async (email: string, password: string) => {
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
+
   if (error) return { user: null, error: error.message };
+
   return { user: data.user, error: null };
 };
 

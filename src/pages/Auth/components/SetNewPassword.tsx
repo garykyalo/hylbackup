@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { AuthShell } from "./AuthLayout";
 import FormField from "./FormField";
 import PasswordInput from "./PasswordInput";
-import { supabase } from "../../../Helpers/utils";
+import { supabase } from "../../../Helpers/supabase";
 import { SetPassword } from "../../../Helpers/auth";
 
 const strengthLevel = (password: string) => {

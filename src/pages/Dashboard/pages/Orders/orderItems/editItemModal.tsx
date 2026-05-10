@@ -1,4 +1,3 @@
-import { ModalShell } from "../../../components/UIElements";
 import { SectionCard } from "../../../components/UIElements";
 import { SecondaryButton, PrimaryButton } from "../../../components/UIElements";
 import AddressBlock, { ADDRESS_FIELDS } from "../AddOrder/AddressBlock";
@@ -53,7 +52,7 @@ export default function EditItemModal({
   }[tab];
 
   const [form, setForm] = useState(tabData);
-  console.log("edit form", tab, form);
+
   // ── ──────────────────────────────────────────────────────
 
   const handleSave = async () => {
@@ -68,49 +67,56 @@ export default function EditItemModal({
   };
   return (
     <>
-      <ModalShell onClose={onClose} width="800px">
-        <SectionCard
-          title=""
-          className="mb-0 border-0 shadow-none"
-          actions={
-            <>
-              <div className="d-flex justify-content-end gap-2">
-                <SecondaryButton
-                  label="Cancel"
-                  icon="bi-x-lg"
-                  onClick={onClose}
-                />
-                <PrimaryButton
-                  label={isLoading ? "Saving..." : "Save Changes"}
-                  icon={isLoading ? "bi-hourglass-split" : "bi-check-lg"}
-                  onClick={handleSave}
-                  disabled={isLoading}
-                />
-              </div>
-            </>
-          }
+      <div className="overlay">
+        <div
+          className="modal-box bg-white p-4"
+          onClick={(e) => e.stopPropagation()}
         >
-          {tab === "vehicle" && <VehicleInfo data={form} onChange={setForm} />}
-          {tab === "origin" && (
-            <AddressBlock
-              key="origin"
-              title="Edit Item Origin"
-              prefix="origin"
-              data={form}
-              onChange={setForm}
-            />
-          )}
-          {tab === "destination" && (
-            <AddressBlock
-              key="destination"
-              title="Edit Item Destination"
-              prefix="destination"
-              data={form}
-              onChange={setForm}
-            />
-          )}
-        </SectionCard>
-      </ModalShell>{" "}
+          <SectionCard
+            title=""
+            className="mb-0 border-0 shadow-none"
+            actions={
+              <>
+                <div className="d-flex justify-content-end gap-2">
+                  <SecondaryButton
+                    label="Cancel"
+                    icon="bi-x-lg"
+                    onClick={onClose}
+                  />
+                  <PrimaryButton
+                    label={isLoading ? "Saving..." : "Save Changes"}
+                    icon={isLoading ? "bi-hourglass-split" : "bi-check-lg"}
+                    onClick={handleSave}
+                    disabled={isLoading}
+                  />
+                </div>
+              </>
+            }
+          >
+            {tab === "vehicle" && (
+              <VehicleInfo data={form} onChange={setForm} />
+            )}
+            {tab === "origin" && (
+              <AddressBlock
+                key="origin"
+                title="Edit Item Origin"
+                prefix="origin"
+                data={form}
+                onChange={setForm}
+              />
+            )}
+            {tab === "destination" && (
+              <AddressBlock
+                key="destination"
+                title="Edit Item Destination"
+                prefix="destination"
+                data={form}
+                onChange={setForm}
+              />
+            )}
+          </SectionCard>
+        </div>{" "}
+      </div>
     </>
   );
 }

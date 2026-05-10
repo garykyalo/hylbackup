@@ -1,27 +1,83 @@
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "./supabase";
+import { QueryClient, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 
-// supabaseClient.js
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: { persistSession: true },
-});
 //──────────────  Invoke  Edge function ─────────────────────────
 export const invokeFunction = async (payload: Record<string, any>) => {
   const { data, error } = await supabase.functions.invoke("api", {
     body: payload,
   });
 
-  if (error) throw new Error(data?.error ?? error.message);
+  if (error) {
+    const body = await error.context.json();
+    throw new Error(body?.error ?? error.message);
+  }
   return typeof data === "string" ? JSON.parse(data) : data;
+};
+//────────────────────────────────────────────────────────────────────────────
+/**
+ * Prepends a new item to the top of the cached list.
+ */
+export const addToCache = (
+  queryClient: QueryClient,
+  queryKey: string[],
+  result: any,
+) => {
+  queryClient.setQueryData(queryKey, (old: any[] = []) => [result, ...old]);
+  queryClient.invalidateQueries({ queryKey });
+};
+
+/**
+ * Replaces an existing item in the cached list by id.
+ */
+export const updateCache = (
+  queryClient: QueryClient,
+  queryKey: string[],
+  result: any,
+) => {
+  queryClient.setQueryData(queryKey, (old: any[] = []) =>
+    old.map((item) => (item.id === result.id ? result : item)),
+  );
+  queryClient.invalidateQueries({ queryKey });
+};
+//────────────────────────────────────────────────────────────────────────────
+/**
+ * Generic action hook — invokes an edge function, updates the query cache,
+ * and tracks loading state. Pass the query key for the data you want updated.
+ */
+
+export const useAction = (queryKey: string[]) => {
+  const queryClient = useQueryClient();
+  const [loadingAction, setLoadingAction] = useState<string | null>(null);
+  //─────────────────────────────────────────────────────────────────────────
+  const handleAction = async (
+    action: string,
+    data: any,
+    loadingKey: string,
+    cacheAction: "update" | "add" = "update",
+  ) => {
+    setLoadingAction(loadingKey);
+    try {
+      const result = await invokeFunction({ action, data });
+      cacheAction === "add"
+        ? addToCache(queryClient, queryKey, result)
+        : updateCache(queryClient, queryKey, result);
+      return result;
+    } catch (err) {
+      throw err;
+    } finally {
+      setLoadingAction(null);
+    }
+  };
+  //───────────────────────────────────────────────────────────────────
+  return { handleAction, loadingAction, setLoadingAction };
 };
 
 //────────────── download Documents ─────────────────────────
 export const handleDownload = async (filePath: string, fileName: string) => {
   const { data, error } = await supabase.storage
     .from("documents")
-    .download(filePath);
+    .download(`${filePath}?t=${Date.now()}`);
 
   if (error) return;
 

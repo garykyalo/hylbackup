@@ -1,37 +1,19 @@
-import { useNavigate, useParams } from "react-router-dom";
-import { useCarrierByUsdot } from "../../../../Context";
-import { DataState } from "../../../../components/LoadState";
-
-import {
-  CoiBadge,
-  AgreementBadge,
-  getInitials,
-  CarrierStatusBadge,
-  W9Badge,
-} from "../../Helpers";
+import { getInitials } from "../../../../../../Helpers/format";
+import { CarrierStatusBadge } from "../../Helpers";
 import ActionButtons from "./ActionButtons";
+import DocumentCard from "./CarrierDocs";
+import { useParams } from "react-router-dom";
+import { useCarrierByUsdot } from "../../../../../../Helpers/Carriers";
 
 //── Main Component ────────────────────────────────────────────────────────────────────────────────────
 export default function ViewHeader() {
-  const navigate = useNavigate();
   const { usdot } = useParams();
   const { carrier, isLoading } = useCarrierByUsdot(usdot!);
-
-  //── Handles no carrier and loading ────────────────────────────────────────────────────────────
-  if (isLoading || !carrier) {
-    return <DataState isLoading={isLoading} data={carrier} title="Carrier" />;
-  }
+  if (isLoading) return null;
+  if (!carrier) return <p className="text-muted p-3">Carrier not found.</p>;
 
   return (
     <>
-      <button
-        className="btn btn-sm btn-outline-secondary mb-3 d-flex align-items-center gap-1"
-        style={{ fontSize: "13px" }}
-        onClick={() => navigate("/dashboard/carriers")}
-      >
-        <i className="bi bi-arrow-left" /> Back to Carriers
-      </button>
-
       <div
         className="card border shadow-sm mb-3"
         style={{ borderRadius: "12px" }}
@@ -69,14 +51,14 @@ export default function ViewHeader() {
             {/* Actions */}
             <ActionButtons />
           </div>
-          {/* Compliance strip */}
+          {/* Compliance  Strip Buttons*/}
+
           <div
-            className="d-flex flex-wrap gap-2 mt-3 pt-3"
+            className="d-flex flex-wrap gap-4 mt-3 pt-3 align-items-start"
             style={{ borderTop: "0.5px solid #dee2e6" }}
           >
-            <W9Badge carrier={carrier} />
-            <CoiBadge carrier={carrier} />
-            <AgreementBadge carrier={carrier} />
+            <DocumentCard carrier={carrier} type="w9" />
+            <DocumentCard carrier={carrier} type="coi" />
           </div>
         </div>
       </div>

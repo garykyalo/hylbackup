@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import OrderHeader from "./components/OrderHeader";
 import { DataState } from "../../components/LoadState";
-import { useOrderById } from "../../Context";
+
 import CarrierInfo from "./ViewOrder/Carrierinfo/Carrierinfo";
 
 import Documents from "./ViewOrder/Documents/Documents";
@@ -14,7 +14,8 @@ import ShipperInfo from "./ViewOrder/ShipperInfo";
 import TariffInfo from "./ViewOrder/TarrifInfo";
 
 import { invokeFunction } from "../../../../Helpers/utils";
-import { updateCache } from "../../Context";
+import { updateCache } from "../../../../Helpers/Cache";
+import { useOrderById } from "../../../../Helpers/Orders";
 
 export default function ViewOrder() {
   const queryClient = useQueryClient();
@@ -26,7 +27,6 @@ export default function ViewOrder() {
     return <DataState isLoading={isLoading} data={order} title="Order" />;
   }
   //──  handle save after edit ─────────────────────────────────────────────────
-  console.log("order", order);
 
   const handleSave = async (data: any) => {
     try {
@@ -41,29 +41,32 @@ export default function ViewOrder() {
   //─────────────────────────────────────────────────────────────────────────────────────────
   return (
     <>
-      <div>
-        <OrderHeader />
-        <div className="row g-3">
-          {/* ── LEFT COLUMN ── */}
-          <div className="col-12 col-lg-8">
-            <div className="row">
+      <OrderHeader />
+      <div className="row g-3">
+        {/* ── LEFT COLUMN ── */}
+        <div className="col-12 col-lg-8">
+          <div className="row g-3">
+            <div className="col-6">
               <ShipperInfo order={order} />
-
-              <div className="col-6">
-                <TariffInfo order={order} onSave={handleSave} />
-                <OtherInfoCard order={order} onSave={handleSave} />
-              </div>
-
+            </div>
+            <div className="col-6">
+              <TariffInfo order={order} onSave={handleSave} />
+              <OtherInfoCard order={order} onSave={handleSave} />
+            </div>
+            <div className="col-12">
               <RouteInfo order={order} onSave={handleSave} />
             </div>
           </div>
-          {/* ── RIGHT COLUMN ── */}
-          <div className="col-12 col-lg-4">
-            {/* Carrier */}
-            <CarrierInfo />
-            {/* Documents */}
-            <Documents />
-          </div>
+        </div>
+
+        {/* ── RIGHT COLUMN ── */}
+        <div className="col-12 col-lg-4">
+          <CarrierInfo />
+          <Documents />
+        </div>
+
+        {/* ── FULL WIDTH ── */}
+        <div className="col-12">
           <ViewOrderItems order={order} />
         </div>
       </div>

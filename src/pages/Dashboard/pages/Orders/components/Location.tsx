@@ -1,5 +1,6 @@
 import { SectionCard } from "../../../components/UIElements";
-import { EditAction, InfoField } from "../OrderUtils";
+import { InfoField } from "../OrderUtils";
+import { EditAction } from "../../../components/EditButtons";
 
 const get = (item: any, prefix: string, field: string) =>
   item[`${prefix}_${field}`] ?? "—";

@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { SectionCard, FormRow } from "../../../components/UIElements";
-import { useShippersContext } from "../../../Context";
-import AddCustomerModal from "./AddCustomerModal";
+import { useShippersContext } from "../../../Context/Clients";
+
 import { useAuth } from "../../../../Auth/AuthContext";
+import AddClient from "../../Clients/components/AddClient";
 
 export default function CustomerInfo({
   selectedCustomer,
@@ -116,14 +117,21 @@ export default function CustomerInfo({
       </SectionCard>
 
       {showModal && (
-        <AddCustomerModal
-          show={showModal}
-          onClose={() => setShowModal(false)}
-          onCustomerAdded={(customer) => {
-            handleSelect(customer);
-            setShowModal(false);
-          }}
-        />
+        <div className="overlay">
+          <div
+            className="modal-box bg-white p-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <AddClient
+              mode="add"
+              onClose={() => setShowModal(false)}
+              onCustomerAdded={(customer) => {
+                handleSelect(customer);
+                setShowModal(false);
+              }}
+            />
+          </div>
+        </div>
       )}
     </>
   );

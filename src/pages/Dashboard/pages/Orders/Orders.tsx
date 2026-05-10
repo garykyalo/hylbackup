@@ -9,7 +9,6 @@ export default function Orders() {
       <Route path="/" element={<OrdersHome />} />
       <Route path="/:orderid" element={<ViewOrder />} />
       <Route path="/create" element={<OrderForm mode="create" />} />
-      <Route path="/:orderid/edit" element={<OrderForm mode="edit" />} />
     </Routes>
   );
 }

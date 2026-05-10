@@ -1,12 +1,3 @@
-//── Helper functions ────────────────────────────────────────────────────────────
-export const getInitials = (name: string) =>
-  name
-    ?.split(" ")
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
 //──  Badge button ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 export function BadgeButton({
   onClick,
@@ -80,9 +71,9 @@ const badge = (variant: Variant, label: string, iconOverride?: string) => {
 //── W9 ──────────────────────────────────────────────────────────────────────
 export const W9Badge = ({ carrier }: { carrier: any }) => (
   <StatusBadge
-    {...(carrier.w9_path !== null
-      ? badge("success", "W9 on File", "bi-file-earmark-check")
-      : badge("default", "W9 Missing", "bi-file-earmark-x"))}
+    {...(carrier?.w9?.file_path
+      ? badge("success", "On File", "bi-file-earmark-check")
+      : badge("danger", "Required", "bi-file-earmark-x"))}
   />
 );
 
@@ -93,7 +84,7 @@ export function getCoiStatus(carrier: any): {
   coistatus: CoiStatus;
   days: number | null;
 } {
-  const expiryDate = carrier?.carrier_coi?.[0]?.expiration_date;
+  const expiryDate = carrier?.coi?.expires_at;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const days = expiryDate
@@ -120,21 +111,25 @@ export const CoiBadge = ({ carrier }: { carrier: any }) => {
       "bi-shield-exclamation",
     ),
     expired: badge("danger", "COI Expired", "bi-shield-x"),
-    missing: badge("default", "COI Missing", "bi-shield-slash"),
+    missing: badge("danger", "Required", "bi-shield-slash"),
   };
   return <StatusBadge {...map[coistatus]} />;
 };
 
 //── Agreement ────────────────────────────────────────────────────────────────
 export const AgreementBadge = ({ carrier }: { carrier: any }) => {
-  const agreement = carrier.carrier_agreements?.[0];
+  const agreement = carrier?.agreement;
+
+  const isExpired =
+    agreement?.expires_at && new Date(agreement.expires_at) < new Date();
+
   const status = !agreement
     ? "not_sent"
-    : agreement.agreement_status === "sent"
-      ? "sent"
-      : agreement.agreement_status === "signed"
+    : isExpired
+      ? "expired"
+      : agreement.status === "signed"
         ? "signed"
-        : "expired";
+        : "sent";
   const map = {
     not_sent: badge("default", "Agreement Not Sent", "bi-file-earmark-x"),
     sent: badge("info", "Awaiting Signature"),
@@ -148,9 +143,10 @@ export const AgreementBadge = ({ carrier }: { carrier: any }) => {
 export const CarrierStatusBadge = ({
   status,
 }: {
-  status: "awaiting_approval" | "approved" | "rejected" | "blacklisted";
+  status: "new" | "awaiting_approval" | "approved" | "rejected" | "blacklisted";
 }) => {
   const map = {
+    new: badge("info", "New Carrier"),
     awaiting_approval: badge("warning", "Awaiting Approval"),
     approved: badge("success", "Approved", "bi-patch-check"),
     rejected: badge("danger", "Rejected", "bi-patch-exclamation"),

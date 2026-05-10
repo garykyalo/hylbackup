@@ -1,4 +1,3 @@
-import { DataState } from "./LoadState";
 type Column<T> = {
   header: string;
   render: (row: T) => React.ReactNode;
@@ -7,13 +6,15 @@ type Column<T> = {
 export default function TableLayout<T extends { id: any }>({
   rows,
   columns,
-  maxHeight = "90vh",
+  maxHeight = "75vh",
   isLoading,
+  title = "Records",
 }: {
   rows: T[];
   columns: Column<T>[];
   maxHeight?: string;
   isLoading?: boolean;
+  title?: string;
 }) {
   return (
     <div
@@ -46,19 +47,24 @@ export default function TableLayout<T extends { id: any }>({
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 || isLoading ? (
+            {isLoading ? (
               <tr>
                 <td
                   colSpan={columns.length}
                   className="text-center text-muted py-5"
                   style={{ fontSize: "14px" }}
                 >
-                  <DataState
-                    isLoading={isLoading ?? false}
-                    data={rows}
-                    title="Records"
-                  />
-                  ;
+                  Loading...
+                </td>
+              </tr>
+            ) : rows.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={columns.length}
+                  className="text-center text-muted py-5"
+                  style={{ fontSize: "14px" }}
+                >
+                  No {title} yet.
                 </td>
               </tr>
             ) : (

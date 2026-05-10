@@ -1,133 +1,180 @@
 import { useParams } from "react-router-dom";
 import { useAuth } from "../../../../../Auth/AuthContext";
-import { useCarrierByUsdot, updateCache } from "../../../../Context";
-import { getCoiStatus } from "../../Helpers";
-import { useQueryClient } from "@tanstack/react-query";
-import { invokeFunction } from "../../../../../../Helpers/utils";
-import { useState } from "react";
+import { useCarrierByUsdot } from "../../../../../../Helpers/Carriers";
+import { useAction } from "../../../../../../Helpers/utils";
 import RejectCarrierModal from "../../components/RejectModal";
+import { useState } from "react";
 
 // ─────────────────────────────────────────────────────────────────────────
 
 export default function ActionButtons() {
-  const queryClient = useQueryClient();
-
   const { usdot } = useParams();
   const { carrier } = useCarrierByUsdot(usdot!);
   const { profile: user } = useAuth();
 
-  // ───────validate for approval──────────────────────────────────────────────────────────────────
-  const { coistatus } = getCoiStatus(carrier);
-  const hasValidCoi = ["valid", "expiring_soon"].includes(coistatus);
-  const hasW9 = !!carrier?.w9_path;
-  // ─────────────────────────────────────────────────────────────────
-  const agreement = carrier.carrier_agreements?.[0];
-  const showAgreementButton =
-    carrier?.status === "approved" &&
-    !["sent", "signed"].includes(agreement?.agreement_status);
-
-  // ─────────────────────────────────────────────────
-
-  const canApprove = hasValidCoi && hasW9;
-  const blockingReasons = [
-    !hasValidCoi && "COI missing or expired",
-    !hasW9 && "W9 missing",
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  // ──────────────handle  buttoon clicks ───────────────────────────────────
-  const [loadingAction, setLoadingAction] = useState<string | null>(null);
+  // ──────────────handle  button clicks ───────────────────────────────────
+  const { handleAction, loadingAction } = useAction(["carriers"]);
+  const [showRejectModal, setShowRejectModal] = useState(false);
 
   // ──────────Handle  Appprove  ───────────────────────────────────────────────
+  //const canApprove = hasValidCoi && hasW9;
+  const canApprove =
+    user?.role === "admin" &&
+    !!carrier?.w9?.file_path &&
+    !!carrier?.coi?.file_path &&
+    ["uploaded", "pending"].includes(carrier?.coi?.status) &&
+    carrier?.status === "awaiting_approval";
 
-  const handleApprove = async ({ status }: { status: string }) => {
-    setLoadingAction(status);
-    try {
-      const result = await invokeFunction({
-        action: "approve_carrier",
-        data: { id: carrier.id, status },
-      });
+  const handleApprove = (status: string) =>
+    handleAction("approve_carrier", { carrier_id: carrier.id, status }, status);
 
-      updateCache(queryClient, ["carriers"], result);
-    } finally {
-      setLoadingAction(null);
-    }
-  };
   // ────────── Handle reject  ────────────────────────────────────────────
-  const handleReject = async ({
+  const handleReject = ({
     blacklist,
     reason,
   }: {
     blacklist: boolean;
     reason: string;
-  }) => {
-    setLoadingAction("rejected");
-    try {
-      const result = await invokeFunction({
-        action: "approve_carrier",
-        data: {
-          id: carrier.id,
-          status: blacklist ? "blacklisted" : "rejected",
-          reason,
-        },
-      });
-      updateCache(queryClient, ["carriers"], result);
-    } finally {
-      setLoadingAction(null);
-    }
-  };
+  }) =>
+    handleAction(
+      "approve_carrier",
+      {
+        carrier_id: carrier.id,
+        status: blacklist ? "blacklisted" : "rejected",
+        reason,
+      },
+      "rejected",
+    );
+
+  // ─────────────── Handle unblacklist ──────────────────────────────────────────
+  const canUnblacklist =
+    carrier?.status === "blacklisted" && user?.role === "admin";
+  const handleUnblacklist = () =>
+    handleAction("unblacklist", { carrier_id: carrier.id }, "unblacklisting");
 
   // ─────────────── Handle Carrier Agreement ──────────────────────────────────────────
-  const handleSendAgreement = async () => {
-    setLoadingAction("agreement");
-    try {
-      await invokeFunction({
-        action: "send_agreement",
-        data: { agreement_type: "carrier_agreement", carrier_id: carrier.id },
-      });
-      queryClient.invalidateQueries({ queryKey: ["carriers"] });
-    } finally {
-      // wait for refetch
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      setLoadingAction("agreement_sent");
-    }
-  };
-  // ──────────────────────────────────────────────────────────────────────────────────────
-  if (carrier?.status === "awaiting_approval" && user?.role === "admin") {
+  const agreementExpired =
+    carrier?.agreement && new Date(carrier.agreement.expires_at) < new Date();
+
+  const coiValidAndApproved =
+    carrier?.coi?.status === "approved" &&
+    new Date(carrier.coi.expires_at) > new Date();
+
+  const showAgreementButton =
+    user?.role === "agent" &&
+    carrier?.status === "approved" &&
+    agreementExpired &&
+    coiValidAndApproved;
+  const handleSendAgreement = () =>
+    handleAction(
+      "send_agreement",
+      { agreement_type: "carrier_agreement", carrier_id: carrier.id },
+      "agreement",
+    );
+
+  // ─────────────── Handle   request approval ──────────────────────────────────────────
+
+  const canRequestApproval =
+    user?.role === "agent" &&
+    !!carrier?.w9?.file_path &&
+    !!carrier?.coi?.file_path &&
+    carrier?.coi?.status === "uploaded" &&
+    carrier?.status !== "awaiting_approval";
+
+  const handleRequestApproval = () =>
+    handleAction(
+      "request_approval",
+      { carrier_id: carrier.id, coi_id: carrier.coi.id },
+      "requesting",
+    );
+  // ──── Approve ──────────────────────────────────────────────────────────────────────────────────
+  const RejectButton = ({ label, icon }: { label: string; icon: string }) => (
+    <>
+      <button
+        className="btn btn-sm btn-outline-danger"
+        style={{ fontSize: "13px" }}
+        onClick={() => setShowRejectModal(true)}
+        disabled={loadingAction !== null}
+      >
+        <i className={`bi ${icon} me-1`} />
+        {loadingAction === "rejected" ? "Processing..." : label}
+      </button>
+      {showRejectModal && (
+        <RejectCarrierModal
+          carrier={carrier}
+          onClose={() => setShowRejectModal(false)}
+          onConfirm={async ({ blacklist, reason }) => {
+            await handleReject({ blacklist, reason });
+            setShowRejectModal(false);
+          }}
+        />
+      )}
+    </>
+  );
+  if (canApprove) {
     return (
       <div className="d-flex gap-2 flex-wrap">
-        <span title={!canApprove ? blockingReasons : ""}>
+        <span>
           <button
             className="btn btn-sm btn-success fw-medium"
             style={{ fontSize: "13px" }}
-            disabled={!canApprove || loadingAction !== null}
-            onClick={() => handleApprove({ status: "approved" })}
+            disabled={loadingAction !== null}
+            onClick={() => handleApprove("approved")}
           >
             <i className="bi bi-check-circle me-1" />{" "}
             {loadingAction === "approved" ? "Processing..." : "Approve"}
           </button>
         </span>
-        <button
-          className="btn btn-sm btn-outline-danger"
-          style={{ fontSize: "13px" }}
-          onClick={() => setLoadingAction("rejecting")}
-        >
-          <i className="bi bi-x-circle me-1" />{" "}
-          {loadingAction === "rejected" ? "Processing..." : "Reject"}
-        </button>
-        {loadingAction === "rejecting" && (
-          <RejectCarrierModal
-            carrier={carrier}
-            onClose={() => setLoadingAction(null)}
-            onConfirm={async ({ blacklist, reason }) => {
-              await handleReject({ blacklist, reason });
-            }}
-          />
-        )}
+
+        <RejectButton label="Reject" icon="bi-x-circle" />
       </div>
     );
   }
 
+  // ─────────────────────────────────────────────────────────────────────────────────────
+  if (carrier?.status === "approved" && user?.role === "admin") {
+    return (
+      <div className="d-flex gap-2 flex-wrap">
+        <RejectButton label="Blacklist" icon="bi-slash-circle" />
+      </div>
+    );
+  }
+  // ─────────────────────────────────────────────────────────────────────────────────────
+  if (canUnblacklist) {
+    return (
+      <div className="d-flex gap-2 flex-wrap">
+        <button
+          className="btn btn-sm btn-outline-success"
+          style={{ fontSize: "13px" }}
+          onClick={() => handleUnblacklist()}
+        >
+          <i className="bi bi-check-circle me-1" />
+          {loadingAction === "unblacklisting" ? "Processing..." : "Unblacklist"}
+        </button>
+      </div>
+    );
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────────────────
+  if (canRequestApproval) {
+    return (
+      <div className="d-flex gap-2 flex-wrap">
+        <button
+          className="btn btn-sm fw-medium text-white"
+          style={{ backgroundColor: "#1a3a5c", fontSize: "13px" }}
+          disabled={loadingAction !== null}
+          onClick={() => handleRequestApproval()}
+        >
+          <i className="bi bi-send me-1" />
+          {loadingAction === "requesting"
+            ? "Processing request..."
+            : "Request Carrier  Approval"}
+        </button>
+      </div>
+    );
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────────────────
   if (showAgreementButton) {
     return (
       <div className="d-flex gap-2 flex-wrap">
