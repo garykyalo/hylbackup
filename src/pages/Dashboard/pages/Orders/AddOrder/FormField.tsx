@@ -9,40 +9,47 @@ export const ORDER_ITEM: ItemType = {
   height: "",
   runs: true,
   lot_number: "",
-  origin_address: "",
-  origin_city: "",
-  origin_state: "",
-  origin_zip: "",
+  origin: {
+    street: "",
+    city: "",
+    state: "",
+    zip: "",
+  },
   origin_contact: "",
   origin_phone: "",
-  destination_address: "",
-  destination_city: "",
-  destination_state: "",
-  destination_zip: "",
+  destination: {
+    street: "",
+    city: "",
+    state: "",
+    zip: "",
+  },
   destination_contact: "",
   destination_phone: "",
 };
 
 export const INITIAL_FORM: FormFieldType = {
-  shipper_id: null,
+  client_id: null,
   carrier_id: null,
   status: "new",
-  // ──  origin  ────────────────────────────────────────────────
-  origin_address: "",
-  origin_city: "",
-  origin_state: "",
-  origin_zip: "",
+  // ──  origin  ──────────────────────────────────────
+  origin: {
+    street: "",
+    city: "",
+    state: "",
+    zip: "",
+  },
   origin_contact: "",
   origin_phone: "",
-  // ──  destination  ────────────────────────────────────────────────
-  destination_address: "",
-  destination_city: "",
-  destination_state: "",
-  destination_zip: "",
+  // ──  destination  ─────────────────────────────────
+  destination: {
+    street: "",
+    city: "",
+    state: "",
+    zip: "",
+  },
   destination_contact: "",
   destination_phone: "",
   // ──────────────────────────────────────────────────
-
   eta_pickup: "",
   eta_delivery: "",
   total_tariff: "",

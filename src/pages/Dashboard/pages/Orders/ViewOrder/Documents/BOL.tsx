@@ -15,6 +15,7 @@ export default function BOL() {
         action="generate_bol"
         label="Bill of Landing"
         filePrefix="BOL"
+        send_action="send_bol"
       />
       <hr />
     </>

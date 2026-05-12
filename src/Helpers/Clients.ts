@@ -4,23 +4,26 @@ import { useQuery } from "@tanstack/react-query";
 //── Customers  ────────────────────────────────────────────────────────────
 
 export const fetchClients = async (profile: any) => {
-  let query = supabase.from("clients").select("*, agents(id, name)");
+  let query = supabase
+    .from("clients")
+    .select("*, agents(id, name), addresses(*)");
   if (profile.role !== "admin") {
     query = query.eq("agent", profile.id);
   }
   const { data, error } = await query;
+
   if (error) throw new Error(error.message);
   return data;
 };
 
 //────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export const useShippersContext = () => {
+export const useClientsContext = () => {
   const { profile } = useAuth();
   return useQuery({
     queryKey: ["clients"],
     queryFn: () => fetchClients(profile),
-    staleTime: 1000 * 60 * 5,
+    staleTime: Infinity,
     enabled: !!profile,
   });
 };

@@ -1,17 +1,13 @@
 // GenerateDocumentButton.tsx
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import {
-  invokeFunction,
-  handleDownload,
-} from "../../../../../../Helpers/utils";
-import { updateCache } from "../../../../../../Helpers/Cache";
+
+import { useAction, handleDownload } from "../../../../../../Helpers/utils";
 
 interface Props {
   orderId: string;
   filePath?: string | null;
   action: "generate_bol" | "generate_invoice";
-  send_action?: "send_bol" | "send_invoice";
+  send_action: "send_bol" | "send_invoice";
   label: string;
   filePrefix: string;
   subLabel?: string;
@@ -27,23 +23,12 @@ export default function GenerateDocumentButton({
   subLabel,
 }: Props) {
   //─────────────────────────────────────────────────────────────────────────────────────────
-  const queryClient = useQueryClient();
+
   const [processing, setProcessing] = useState<
     "downloading" | "regenerating" | "sending" | null
   >(null);
-  //─────────────────────────────────────────────────────────────────────────────────────────
-  const handleGenerate = async () => {
-    setProcessing("regenerating");
-    try {
-      const result = await invokeFunction({
-        action,
-        data: { order_id: orderId },
-      });
-      updateCache(queryClient, ["orders"], result);
-    } finally {
-      setProcessing(null);
-    }
-  };
+  const { handleAction, loadingAction } = useAction(["orders"]);
+
   //─────────────────────────────────────────────────────────────────────────────────────────
   const handleDownloadFile = async () => {
     setProcessing("downloading");
@@ -56,18 +41,11 @@ export default function GenerateDocumentButton({
   };
   //─────────────────────────────────────────────────────────────────────────────────────────
   const handleSend = async () => {
-    setProcessing("sending");
-
-    try {
-      const payload = {
-        action: send_action,
-        data: { order_id: orderId },
-      };
-
-      const result = await invokeFunction(payload);
-    } finally {
-      setProcessing(null);
-    }
+    await handleAction(send_action, { order_id: orderId }, "sending");
+  };
+  //─────────────────────────────────────────────────────────────────────────────────────────
+  const handleGenerate = async () => {
+    await handleAction(action, { order_id: orderId }, "regenerating");
   };
   //─────────────────────────────────────────────────────────────────────────────────────────
 

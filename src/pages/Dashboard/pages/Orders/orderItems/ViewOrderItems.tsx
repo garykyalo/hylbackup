@@ -4,9 +4,11 @@ import { SectionCard } from "../../../components/UIElements";
 import ItemCardUI from "./ItemCardUI";
 import EditItemModal from "./editItemModal";
 import { invokeFunction } from "../../../../../Helpers/utils";
-import { updateCache } from "../../../../../Helpers/Cache";
+import { updateCache } from "../../../../../Helpers/utils";
 import AddOrderItem from "./addItemModal";
-import { pickAddress } from "../AddOrder/AddressBlock";
+import { getAddress } from "../OrderUtils";
+import { sliceItemData } from "./itemUtils";
+//───────────────────────────────────────────────────────────────────────
 
 export default function ViewOrderItems({ order }: { order: any }) {
   //────────────────────────────────────────────────────────────────────────────────────
@@ -15,9 +17,10 @@ export default function ViewOrderItems({ order }: { order: any }) {
   const [showModal, setShowModal] = useState(false);
 
   const [editingItem, setEditingItem] = useState<{
-    item: any;
+    data: any;
     tab: "vehicle" | "origin" | "destination";
   } | null>(null);
+
   //────────────────────────────────────────────────────────────────────────────────────
   const handleSave = async (data: any) => {
     const action =
@@ -50,6 +53,7 @@ export default function ViewOrderItems({ order }: { order: any }) {
     });
     updateCache(queryClient, ["orders"], result);
   };
+
   //────────────────────────────────────────────────────────────────────────────────────
   return (
     <>
@@ -73,7 +77,9 @@ export default function ViewOrderItems({ order }: { order: any }) {
                 <ItemCardUI
                   item={item}
                   index={index}
-                  onEdit={(tab) => setEditingItem({ item, tab })}
+                  onEdit={(tab) =>
+                    setEditingItem({ data: sliceItemData(item, tab), tab })
+                  }
                   onRemove={() => handleRemove(item)}
                 />
               </div>
@@ -83,7 +89,7 @@ export default function ViewOrderItems({ order }: { order: any }) {
       </SectionCard>
       {editingItem && (
         <EditItemModal
-          item={editingItem.item}
+          data={editingItem.data}
           tab={editingItem.tab}
           onClose={() => setEditingItem(null)}
           onSave={handleSave}
@@ -91,8 +97,8 @@ export default function ViewOrderItems({ order }: { order: any }) {
       )}
       {showModal && (
         <AddOrderItem
-          orderOrigin={pickAddress(order, "origin")}
-          orderDestination={pickAddress(order, "destination")}
+          orderOrigin={getAddress(order, "origin")}
+          orderDestination={getAddress(order, "destination")}
           initialData={null}
           onSave={handleAddItem}
           onClose={() => setShowModal(false)}

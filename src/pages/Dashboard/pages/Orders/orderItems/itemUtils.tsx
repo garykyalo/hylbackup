@@ -38,3 +38,30 @@ export const valueStyle: React.CSSProperties = {
   fontWeight: 500,
   color: "#1a3a5c",
 };
+
+//───────────── Styles ─────────────────────────────────────────────────────
+export const sliceItemData = (
+  item: any,
+  tab: "vehicle" | "origin" | "destination",
+) => {
+  if (tab === "vehicle") {
+    const exclude = [
+      "origin",
+      "origin_contact",
+      "origin_phone",
+      "origin_id",
+      "destination",
+      "destination_contact",
+      "destination_phone",
+      "destination_id",
+    ];
+    return Object.fromEntries(
+      Object.entries(item).filter(([k]) => !exclude.includes(k)),
+    );
+  }
+  return {
+    address: item[tab],
+    contact: item[`${tab}_contact`],
+    phone: item[`${tab}_phone`],
+  };
+};

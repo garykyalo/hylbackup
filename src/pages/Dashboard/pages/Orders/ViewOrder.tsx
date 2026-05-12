@@ -14,7 +14,7 @@ import ShipperInfo from "./ViewOrder/ShipperInfo";
 import TariffInfo from "./ViewOrder/TarrifInfo";
 
 import { invokeFunction } from "../../../../Helpers/utils";
-import { updateCache } from "../../../../Helpers/Cache";
+import { updateCache } from "../../../../Helpers/utils";
 import { useOrderById } from "../../../../Helpers/Orders";
 
 export default function ViewOrder() {
@@ -47,7 +47,7 @@ export default function ViewOrder() {
         <div className="col-12 col-lg-8">
           <div className="row g-3">
             <div className="col-6">
-              <ShipperInfo order={order} />
+              <ShipperInfo client={order.client} />
             </div>
             <div className="col-6">
               <TariffInfo order={order} onSave={handleSave} />

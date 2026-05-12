@@ -40,6 +40,17 @@ export const updateCache = (
   );
   queryClient.invalidateQueries({ queryKey });
 };
+
+/**
+ * Removes an existing item  from the cached list by id.
+ */
+export const useRemoveFromCache = () => {
+  const queryClient = useQueryClient();
+  return (queryKey: string[], id: any) =>
+    queryClient.setQueryData(queryKey, (old: any[] = []) =>
+      old.filter((item) => item.id !== id),
+    );
+};
 //────────────────────────────────────────────────────────────────────────────
 /**
  * Generic action hook — invokes an edge function, updates the query cache,
@@ -57,6 +68,7 @@ export const useAction = (queryKey: string[]) => {
     cacheAction: "update" | "add" = "update",
   ) => {
     setLoadingAction(loadingKey);
+
     try {
       const result = await invokeFunction({ action, data });
       cacheAction === "add"
@@ -72,7 +84,12 @@ export const useAction = (queryKey: string[]) => {
   //───────────────────────────────────────────────────────────────────
   return { handleAction, loadingAction, setLoadingAction };
 };
-
+//────────────── invvalidate Queries─────────────────────────
+export const useInvalidate = () => {
+  const queryClient = useQueryClient();
+  return (keys: string[]) =>
+    keys.forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
+};
 //────────────── download Documents ─────────────────────────
 export const handleDownload = async (filePath: string, fileName: string) => {
   const { data, error } = await supabase.storage

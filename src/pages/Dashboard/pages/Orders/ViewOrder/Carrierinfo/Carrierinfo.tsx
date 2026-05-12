@@ -1,16 +1,16 @@
 import { SectionCard } from "../../../../components/UIElements";
 import { useParams } from "react-router-dom";
 import { useOrderById } from "../../../../../../Helpers/Orders";
-import { updateCache } from "../../../../../../Helpers/Cache";
+
 import { useCarrierById } from "../../../../../../Helpers/Carriers";
 
 import { useState } from "react";
 import { PrimaryButton } from "../../../../components/UIElements";
 import AssignCarrierModal from "./AssignCarrierModal";
-import { invokeFunction } from "../../../../../../Helpers/utils";
-import { useQueryClient } from "@tanstack/react-query";
+
 import { CoiBadge, AgreementBadge, W9Badge } from "../../../Carriers/Helpers";
 import { DataState } from "../../../../components/LoadState";
+import { useAction } from "../../../../../../Helpers/utils";
 
 export default function CarrierPanel() {
   const { orderid } = useParams();
@@ -20,8 +20,8 @@ export default function CarrierPanel() {
   );
   const [showModal, setShowModal] = useState(false);
 
-  const queryClient = useQueryClient();
-  const [isAssigning, setIsAssigning] = useState(false);
+  const { handleAction, loadingAction } = useAction(["orders"]);
+  const isAssigning = loadingAction === "assign";
   // ─── Loading case  ─────────────────────────────────
   if (orderLoading || carrierLoading)
     return <DataState isLoading={true} data={null} title="Order" />;
@@ -30,21 +30,12 @@ export default function CarrierPanel() {
   // ─── Handle Assign  carrier ─────────────────────────────────
 
   const handleAssign = async (payload: any) => {
-    setIsAssigning(true);
-
     try {
-      const result = await invokeFunction({
-        action: "assign_carrier",
-        data: payload,
-      });
-
-      updateCache(queryClient, ["orders"], result);
+      await handleAction("assign_carrier", payload, "assign", "update");
     } finally {
-      setIsAssigning(false);
       setShowModal(false);
     }
   };
-
   // ─── No crrier assigned ───────────────────────────────────────────────────────────
   if (!order?.carrier_id) {
     return (

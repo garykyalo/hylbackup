@@ -4,11 +4,18 @@ import { useQuery } from "@tanstack/react-query";
 export const createQuery =
   <T>(
     queryKey: string[],
-    queryFn: () => Promise<T>,
-    staleTime = 1000 * 60 * 5,
+    queryFn: (args?: any) => Promise<T>,
+    staleTime = Infinity,
+    getArgs?: () => any,
   ) =>
   () => {
-    const { data, isLoading } = useQuery({ queryKey, queryFn, staleTime });
+    const args = getArgs?.();
+    const { data, isLoading } = useQuery({
+      queryKey: getArgs ? [...queryKey, args] : queryKey,
+      queryFn: () => queryFn(args),
+      staleTime,
+      enabled: getArgs ? !!args : true,
+    });
     return { data, isLoading };
   };
 //── update Cache ───────────────────────────────────────────────────────

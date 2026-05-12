@@ -1,27 +1,28 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
-import { addToCache } from "../../../../Helpers/Cache";
+
 import { useOrderById } from "../../../../Helpers/Orders";
 
 import { DataState } from "../../components/LoadState";
 import { INITIAL_FORM, FormFieldType } from "./AddOrder/FormField";
-import { invokeFunction } from "../../../../Helpers/utils";
+import { useAction } from "../../../../Helpers/utils";
 
 import CustomerInfo from "./AddOrder/Customerinfo";
 import PaymentInfo from "./AddOrder/Paymentinfo";
 import OrderItems from "./orderItems/AddOrderItems";
 import AddressBlock from "./AddOrder/AddressBlock";
 import AgreementType from "./AddOrder/AgreementType";
-import { validateAddress } from "./OrderUtils";
+import { validateAddress, getAddress } from "./OrderUtils";
 import StepFlow, { FlowStep } from "./AddOrder/StepsWrapper";
+// ──────────────────────────────────────────────────────────────────────────
 
 // ─────────────────────────────────────────────────────────────────────────────
 export default function OrderForm({ mode }: { mode: string }) {
   const [form, setForm] = useState<FormFieldType>(INITIAL_FORM);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { handleAction, loadingAction } = useAction(["orders"]);
+  const isSubmitting = loadingAction === "submit";
   const [selectedCustomer, setSelectedCustomer] = useState();
-  const queryClient = useQueryClient();
+
   const navigate = useNavigate();
 
   // ── Edit mode ──────────────────────────────────────────────────────────────
@@ -36,55 +37,64 @@ export default function OrderForm({ mode }: { mode: string }) {
     return <DataState isLoading={isLoading} data={order} title="Order" />;
 
   // ── Submit ─────────────────────────────────────────────────────────────────
+
   const handleSubmit = async () => {
-    setIsSubmitting(true);
+    console.log("form being submited", form);
     try {
-      const result = await invokeFunction({ action: "add_order", data: form });
-      addToCache(queryClient, ["orders"], [result]);
+      const result = await handleAction("add_order", form, "submit", "add");
       navigate(`/dashboard/orders/${result.id}`);
-    } catch (err) {
-      throw err;
-    } finally {
-      setIsSubmitting(false);
-    }
+    } catch (err: any) {}
   };
+  console.log("form data", form);
 
   // ── Steps ──────────────────────────────────────────────────────────────────
   const steps: FlowStep[] = [
     {
       label: "Customer",
-      validate: () => (!form.shipper_id ? "Please select a customer." : null),
+      validate: () => (!form.client_id ? "Please select a customer." : null),
       content: (
         <CustomerInfo
           selectedCustomer={selectedCustomer}
           setSelectedCustomer={setSelectedCustomer}
           onChange={(customer) =>
-            setForm((prev) => ({ ...prev, shipper_id: customer.id }))
+            setForm((prev) => ({ ...prev, client_id: customer.id }))
           }
         />
       ),
     },
     {
       label: "Order Pickup",
-      validate: () => validateAddress("origin", form),
+      validate: () => validateAddress(getAddress(form, "origin")),
       content: (
         <AddressBlock
-          data={form}
-          title="Pickup"
-          prefix="origin"
-          onChange={setForm}
+          title="Pickup Address"
+          data={getAddress(form, "origin")}
+          onChange={(next) =>
+            setForm({
+              ...form,
+              origin: next.address,
+              origin_contact: next.contact,
+              origin_phone: next.phone,
+            })
+          }
         />
       ),
     },
     {
       label: "Order Delivery",
-      validate: () => validateAddress("destination", form),
+      validate: () => validateAddress(getAddress(form, "destination")),
       content: (
         <AddressBlock
-          data={form}
-          title="Delivery"
-          prefix="destination"
-          onChange={setForm}
+          title="Delivery Address"
+          data={getAddress(form, "destination")}
+          onChange={(next) =>
+            setForm({
+              ...form,
+              destination: next.address,
+              destination_contact: next.contact,
+              destination_phone: next.phone,
+            })
+          }
         />
       ),
     },

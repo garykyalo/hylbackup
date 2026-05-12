@@ -24,15 +24,19 @@ export const OrderStatusBadge = ({ status }: { status: string }) => {
   return <Badge label={s.label} color={s.color} />;
 };
 // ─────────── validate address───────────────────────────────────
-export const validateAddress = (
-  prefix: "origin" | "destination",
-  data: any,
-) => {
-  const keys = ["address", "city", "state", "zip", "contact", "phone"] as const;
-  const first = keys.find(
-    (k) => !data[`${prefix}_${k}` as keyof FormFieldType],
-  );
-  return first ? `Please fill in the ${prefix} ${first}.` : null;
+export const validateAddress = (data: {
+  address: any;
+  contact: string;
+  phone: string;
+}) => {
+  const fields = ["street", "city", "state", "zip"] as const;
+
+  const missing =
+    fields.find((f) => !data.address?.[f]) ||
+    (!data.contact && "contact") ||
+    (!data.phone && "phone");
+
+  return missing ? `Please fill in the ${missing}.` : null;
 };
 
 export const validateVehicleInfo = (data: any) => {
@@ -67,3 +71,10 @@ export const InfoField = ({
     </div>
   </div>
 );
+//────────── Pick Address────────────────────────
+
+export const getAddress = (form: any, prefix: "origin" | "destination") => ({
+  address: form[prefix],
+  contact: form[`${prefix}_contact`],
+  phone: form[`${prefix}_phone`],
+});

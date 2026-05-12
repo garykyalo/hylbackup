@@ -1,18 +1,14 @@
-import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
 import { useOrderById } from "../../../../../../Helpers/Orders";
-import { updateCache } from "../../../../../../Helpers/Cache";
-import {
-  invokeFunction,
-  handleDownload,
-} from "../../../../../../Helpers/utils";
+import { handleDownload } from "../../../../../../Helpers/utils";
+import { useAction } from "../../../../../../Helpers/utils";
 
 export default function ShipperAgreement() {
   const { orderid } = useParams();
   const { order } = useOrderById(orderid!);
-  const queryClient = useQueryClient();
-  const [isSending, setIsSending] = useState(false);
+
+  const { handleAction, loadingAction } = useAction(["orders"]);
+  const isSending = loadingAction === "send";
 
   const NotSigned = [
     "new",
@@ -24,20 +20,12 @@ export default function ShipperAgreement() {
   if (!order) return null;
 
   const handleSend = async () => {
-    setIsSending(true);
-    try {
-      const result = await invokeFunction({
-        action: "send_agreement",
-        data: { agreement_type: "shipper_agreement", order_id: order.id },
-      });
-      updateCache(queryClient, ["orders"], result);
-    } finally {
-      await new Promise((r) => setTimeout(r, 2000));
-      setIsSending(false);
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-    }
+    await handleAction(
+      "send_agreement",
+      { agreement_type: "shipper_agreement", order_id: order.id },
+      "send",
+    );
   };
-
   const DownloadFile = async () => {
     const agreement = order.order_agreements?.find(
       (a: any) => a.agreement_type === "shipper",

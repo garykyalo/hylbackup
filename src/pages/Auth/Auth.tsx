@@ -1,12 +1,9 @@
-import { Route, Routes, Navigate } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import "./auth.css";
 import Login from "./components/Login";
 import SetNewPassword from "./components/SetNewPassword";
-import { useAuth } from "./AuthContext";
 
 export default function Auth() {
-  const { session } = useAuth();
-  if (session) return <Navigate to="/dashboard" replace />;
   return (
     <div className="login">
       <div className="col-12 col-md-6 left"></div>

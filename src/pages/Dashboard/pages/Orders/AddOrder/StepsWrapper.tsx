@@ -55,6 +55,7 @@ export default function StepFlow({
       setError("Something went wrong. Please try again. or Contact Admin ");
     }
   };
+  console.log("steps", step);
   //─────────────────────────────────────────────────────────────────────────────
   return (
     <>

@@ -1,4 +1,3 @@
-import { SecondaryButton, SectionCard } from "../../../components/UIElements";
 import { InfoField } from "../../Orders/OrderUtils";
 
 export default function ViewClient({
@@ -9,7 +8,7 @@ export default function ViewClient({
   onEdit: () => void;
 }) {
   const shipperAddress = (shipper: any) =>
-    `${shipper.billing_street}, ${shipper.billing_city}, ${shipper.billing_state} ${shipper.billing_zip}, ${shipper.billing_country}`;
+    `${shipper.addresses.street}, ${shipper.addresses.city}, ${shipper.addresses.state} ${shipper.addresses.zip}, ${shipper.addresses.country}`;
   const address = shipperAddress(client);
   const shipperdetails = [
     { label: "Customer", value: client.name },
@@ -22,24 +21,13 @@ export default function ViewClient({
 
   return (
     <>
-      <SectionCard
-        title="Shipment Details"
-        actions={
-          <SecondaryButton
-            label="Edit Client"
-            icon="bi-pencil"
-            onClick={onEdit}
-          />
-        }
-      >
-        <div className="row">
-          {shipperdetails.map((f) => (
-            <div className="mb-2 col-6" key={f.label}>
-              <InfoField label={f.label} value={f.value} />
-            </div>
-          ))}
-        </div>
-      </SectionCard>
+      <div className="row">
+        {shipperdetails.map((f) => (
+          <div className="mb-2 col-6" key={f.label}>
+            <InfoField label={f.label} value={f.value} />
+          </div>
+        ))}
+      </div>
     </>
   );
 }

@@ -89,7 +89,7 @@ export default function OrdersHome() {
         setSearch={setSearch}
       />
       {/* Table */}
-      <TableLayout rows={filteredOrders} columns={columns} />
+      <TableLayout rows={filteredOrders} columns={columns} title="Orders" />
     </>
   );
 }

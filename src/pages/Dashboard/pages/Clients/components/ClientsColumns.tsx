@@ -6,7 +6,7 @@ export const getClientsColumns = (onManage: (client: any) => void) => [
   {
     header: "Billing Address",
     render: (client: any) =>
-      [client.billing_city, client.billing_state, client.billing_zip]
+      [client.addresses.city, client.addresses.state, client.addresses.zip]
         .filter(Boolean)
         .join("  "),
   },

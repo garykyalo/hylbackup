@@ -131,7 +131,7 @@ export const AgreementBadge = ({ carrier }: { carrier: any }) => {
         ? "signed"
         : "sent";
   const map = {
-    not_sent: badge("default", "Agreement Not Sent", "bi-file-earmark-x"),
+    not_sent: badge("danger", "Not Sent", "bi-file-earmark-x"),
     sent: badge("info", "Awaiting Signature"),
     signed: badge("success", "Agreement Signed", "bi-file-earmark-check"),
     expired: badge("danger", "Agreement Expired", "bi-file-earmark-x"),

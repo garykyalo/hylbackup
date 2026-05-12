@@ -5,7 +5,7 @@ import {
   SecondaryButton,
   SectionCard,
 } from "../../../components/UIElements";
-import { useAction } from "../../../../../Helpers/utils";
+import { useAction, useInvalidate } from "../../../../../Helpers/utils";
 
 const TeamFields = [
   {
@@ -17,8 +17,8 @@ const TeamFields = [
   },
 
   {
-    key: " Team phone",
-    label: "Phone",
+    key: "phone",
+    label: "Team Phone",
     placeholder: "e.g. 555-000-1234",
     type: "tel",
     required: true,
@@ -31,6 +31,7 @@ export default function AddTeam({
   setShowModal: (show: boolean) => void;
 }) {
   //─────────────────────────────────────────────────────────────────────────
+  const invalidate = useInvalidate();
   const [formData, setFormData] = useState({ name: "", phone: "" });
   const [error, setError] = useState<string>("");
   const { handleAction, loadingAction } = useAction(["teams"]);
@@ -38,8 +39,10 @@ export default function AddTeam({
   //─────────────────────────────────────────────────────────────────────────
   const handleSubmit = async () => {
     setError("");
+
     try {
       await handleAction("add_team", formData, "adding", "add");
+      invalidate(["agents"]);
       setShowModal(false);
     } catch (err: any) {
       setError(err.message || "Failed. Please try again.");

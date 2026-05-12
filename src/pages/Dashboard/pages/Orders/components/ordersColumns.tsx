@@ -18,24 +18,24 @@ export const getOrderColumns = (navigate: any) => [
       </span>
     ),
   },
-  { header: "Customer", render: (order: any) => order.shippers?.name },
+  { header: "Customer", render: (order: any) => order.client?.name },
   {
     header: "Origin",
     render: (order: any) =>
-      [order.origin_city, order.origin_state, order.origin_zip]
+      [order.origin.city, order.origin.state, order.origin.zip]
         .filter(Boolean)
         .join("  "),
   },
   {
     header: "Destination",
     render: (order: any) =>
-      [order.destination_city, order.destination_state, order.destination_zip]
+      [order.destination.city, order.destination.state, order.destination.zip]
         .filter(Boolean)
         .join("  "),
   },
   {
     header: "Assigned Agent",
-    render: (order: any) => order.agents?.name ?? "—",
+    render: (order: any) => order.agent?.name ?? "—",
   },
   {
     header: "Carrier",

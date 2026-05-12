@@ -7,9 +7,8 @@ export const fetchCarriers = async () => {
 
   return data;
 };
-
+//────────────────────────────────────────────────────────────────────────────────
 export const useCarriersContext = createQuery(["carriers"], fetchCarriers);
-
 //────────────────────────────────────────────────────────────────────────────────
 export const useCarrierByUsdot = (usdot: string) => {
   const { data: carriers = [], isLoading } = useCarriersContext();

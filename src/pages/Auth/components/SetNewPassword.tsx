@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Navigate } from "react-router-dom";
 import { AuthShell } from "./AuthLayout";
 import FormField from "./FormField";
 import PasswordInput from "./PasswordInput";
 import { supabase } from "../../../Helpers/supabase";
-import { SetPassword } from "../../../Helpers/auth";
+import { useAuth } from "../AuthContext";
 
 const strengthLevel = (password: string) => {
   if (password.length === 0) return null;
@@ -22,7 +22,7 @@ const strengthLevel = (password: string) => {
 };
 
 export default function SetNewPassword() {
-  const [username, setUsername] = useState("");
+  const { session, loading } = useAuth();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -36,12 +36,11 @@ export default function SetNewPassword() {
 
   ///////////////////////////////////////////////////////////
   useEffect(() => {
-    const getSession = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-    };
-    getSession();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {});
+
+    return () => subscription.unsubscribe();
   }, []);
   ///////////////////////////////////////////////////////////
   const validate = () => {
@@ -93,17 +92,24 @@ export default function SetNewPassword() {
       return;
     }
     setErrors({});
-    // TODO: call backend API to set password
-    const response = await SetPassword(password, username);
 
-    if (!response.success) {
-      setErrors({ password: response.error });
+    const { error } = await supabase.auth.updateUser({
+      password,
+      data: { status: "active" },
+    });
+    if (error) {
+      setErrors({ password: error.message });
       return;
     }
     setStatus("success");
   };
 
   const strength = strengthLevel(password);
+
+  if (loading) return null;
+  if (!session) {
+    return <Navigate to="/" replace state={{ from: location.pathname }} />;
+  }
 
   return (
     <AuthShell>
@@ -130,8 +136,7 @@ export default function SetNewPassword() {
             className="btn w-100 fw-semibold text-white"
             style={{ backgroundColor: "#1a3a5c" }}
             onClick={async () => {
-              await supabase.auth.signOut();
-              navigate("/");
+              navigate("/dashboard");
             }}
           >
             Login
@@ -156,17 +161,6 @@ export default function SetNewPassword() {
           )}
 
           <form onSubmit={handleSubmit} noValidate>
-            <FormField label="Username">
-              <input
-                type="text"
-                className="form-control"
-                placeholder="username"
-                value={username}
-                onChange={(e) => {
-                  setUsername(e.target.value);
-                }}
-              />
-            </FormField>
             <FormField label="New Password" className="mb-1">
               <PasswordInput
                 value={password}

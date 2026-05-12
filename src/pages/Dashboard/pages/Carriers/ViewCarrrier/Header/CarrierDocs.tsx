@@ -36,8 +36,8 @@ export default function DocumentCard({
       filePath: carrier?.coi?.file_path,
     },
     agreement: {
-      label: "Carrier Agreement",
-      subLabel: "Rate Con Agreement",
+      label: "Contract",
+      subLabel: "Carrier Agreement",
       pathKey: "agreement",
       badge: AgreementBadge,
       dateLabel: "agreement Expiry",

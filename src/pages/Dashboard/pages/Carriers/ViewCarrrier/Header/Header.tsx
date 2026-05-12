@@ -54,11 +54,12 @@ export default function ViewHeader() {
           {/* Compliance  Strip Buttons*/}
 
           <div
-            className="d-flex flex-wrap gap-4 mt-3 pt-3 align-items-start"
+            className="d-flex flex-nowrap gap-4 mt-3 pt-3 align-items-start"
             style={{ borderTop: "0.5px solid #dee2e6" }}
           >
             <DocumentCard carrier={carrier} type="w9" />
             <DocumentCard carrier={carrier} type="coi" />
+            <DocumentCard carrier={carrier} type="agreement" />
           </div>
         </div>
       </div>

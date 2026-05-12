@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { handleLogin } from "../../../Helpers/auth";
+import { useNavigate, useLocation, Navigate } from "react-router-dom";
+import { supabase } from "../../../Helpers/supabase";
 import { AuthShell } from "./AuthLayout";
 import FormField from "./FormField";
 import PasswordInput from "./PasswordInput";
+import ForgotPasswordModal from "./ForgotPasswordModal";
+import { useAuth } from "../AuthContext";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -12,39 +14,28 @@ export default function Login() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>(
     {},
   );
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [responseError, setResponseError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from || "/dashboard";
-
-  const validate = () => {
-    const newErrors: { email?: string; password?: string } = {};
-    if (!email) {
-      newErrors.email = "Email is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      newErrors.email = "Enter a valid email address.";
-    }
-    if (!password) {
-      newErrors.password = "Password is required.";
-    } else if (password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters.";
-    }
-    return newErrors;
-  };
+  const { session } = useAuth();
+  if (session) return <Navigate to="/dashboard" replace />;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const validationErrors = validate();
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
+    setLoading(true);
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) {
+      setResponseError(error.message);
+      setLoading(false);
       return;
     }
-    setErrors({});
-    const { user, error } = await handleLogin(email, password);
-    if (error) {
-      setResponseError(error);
-    }
-    if (user) navigate(from);
+    if (data.user) navigate(from);
   };
 
   return (
@@ -63,10 +54,9 @@ export default function Login() {
             className={`form-control ${errors.email ? "is-invalid" : ""}`}
             placeholder="you@hyl-us.com"
             value={email}
+            required
             onChange={(e) => {
               setEmail(e.target.value);
-              if (errors.email)
-                setErrors((prev) => ({ ...prev, email: undefined }));
             }}
           />
         </FormField>
@@ -76,33 +66,35 @@ export default function Login() {
             value={password}
             onChange={(e) => {
               setPassword(e.target.value);
-              if (errors.password)
-                setErrors((prev) => ({ ...prev, password: undefined }));
             }}
             show={showPassword}
             onToggle={() => setShowPassword(!showPassword)}
-            error={errors.password}
           />
         </FormField>
 
         <div className="text-end mb-4">
-          <a
-            href="#"
-            className="small text-decoration-none"
+          <button
+            type="button"
+            className="btn btn-link small text-decoration-none p-0"
             style={{ color: "#e8820c" }}
+            onClick={() => setShowForgotPassword(true)}
           >
             Forgot password?
-          </a>
+          </button>
         </div>
 
         <button
           type="submit"
           className="btn w-100 fw-semibold text-white"
           style={{ backgroundColor: "#1a3a5c" }}
+          disabled={loading}
         >
-          Sign In
+          {loading ? "Signing in..." : "Sign In"}
         </button>
       </form>
+      {showForgotPassword && (
+        <ForgotPasswordModal onClose={() => setShowForgotPassword(false)} />
+      )}
     </AuthShell>
   );
 }

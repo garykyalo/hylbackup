@@ -1,36 +1,22 @@
-import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
 import { useOrderById } from "../../../../../../Helpers/Orders";
-import { updateCache } from "../../../../../../Helpers/Cache";
-import {
-  invokeFunction,
-  handleDownload,
-} from "../../../../../../Helpers/utils";
-
+import { handleDownload } from "../../../../../../Helpers/utils";
+import { useAction } from "../../../../../../Helpers/utils";
 export default function RateCon() {
   const { orderid } = useParams();
   const { order } = useOrderById(orderid!);
-  const queryClient = useQueryClient();
-  const [isSending, setIsSending] = useState(false);
-
+  const { handleAction, loadingAction } = useAction(["orders"]);
+  const isSending = loadingAction === "send";
   const HIDDEN = ["new"];
 
   if (!order || HIDDEN.includes(order.status)) return null;
 
   const handleSend = async () => {
-    setIsSending(true);
-    try {
-      const result = await invokeFunction({
-        action: "send_agreement",
-        data: { agreement_type: "ratecon_agreement", order_id: order.id },
-      });
-      updateCache(queryClient, ["orders"], result);
-    } finally {
-      await new Promise((r) => setTimeout(r, 2000));
-      setIsSending(false);
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-    }
+    await handleAction(
+      "send_agreement",
+      { agreement_type: "ratecon_agreement", order_id: order.id },
+      "send",
+    );
   };
   // ── Handle download  ──────────────────────────────────────────────────────
   const DownloadFile = async () => {

@@ -2,53 +2,48 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { Session } from "@supabase/supabase-js";
 import { supabase } from "../../Helpers/supabase";
 import { Navigate } from "react-router-dom";
-// ──────────────────────────────────────────────────────────────────────────────────────
+
 const AuthContext = createContext<{
   session: Session | null;
-  profile: any | null;
   loading: boolean;
-}>({ session: null, profile: null, loading: true });
+  profile: any;
+}>({ session: null, loading: true, profile: null });
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  // all your state and useEffect logic here
   const [session, setSession] = useState<Session | null>(null);
-  const [profile, setProfile] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
+  const profile = session
+    ? {
+        ...session.user.user_metadata,
+        id: session.user.id,
+      }
+    : null;
 
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
-
-      if (session) {
-        const { data, error } = await supabase
-          .from("agents")
-          .select("*")
-          .eq("id", session.user.id)
-          .single();
-        if (!error) setProfile(data);
-      }
       setLoading(false);
     });
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
+      setLoading(false);
     });
 
     return () => subscription.unsubscribe();
   }, []);
+
   return (
-    <AuthContext.Provider value={{ session, profile, loading }}>
+    <AuthContext.Provider value={{ session, loading, profile }}>
       {children}
     </AuthContext.Provider>
   );
 };
 
-// ───────Use Auth───────────────────────────────────────────────────────────────────────────────
 export const useAuth = () => useContext(AuthContext);
 
-// ──────── Admin Routes  ──────────────────────────────────────────────────────────────────────────────
 export function AdminRoute({ children }: { children: React.ReactNode }) {
   const { profile } = useAuth();
   if (profile?.role !== "admin") return <Navigate to="/dashboard" replace />;

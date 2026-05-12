@@ -120,16 +120,18 @@ export default function ItemCardUI({
         <div className="row g-2">
           <div className="col-6">
             <LocationCard
-              order={item}
-              prefix="origin"
+              address={item.origin}
+              contact={item.origin_contact}
+              phone={item.origin_phone}
               label="Origin"
               onClick={() => onEdit("origin")}
             />
           </div>
           <div className="col-6">
             <LocationCard
-              order={item}
-              prefix="destination"
+              address={item.destination}
+              contact={item.destination_contact}
+              phone={item.destination_phone}
               label="Destination"
               onClick={() => onEdit("destination")}
             />

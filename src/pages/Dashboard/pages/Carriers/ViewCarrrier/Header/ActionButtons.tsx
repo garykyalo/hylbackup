@@ -60,18 +60,6 @@ export default function ActionButtons() {
     carrier?.coi?.status === "approved" &&
     new Date(carrier.coi.expires_at) > new Date();
 
-  const showAgreementButton =
-    user?.role === "agent" &&
-    carrier?.status === "approved" &&
-    agreementExpired &&
-    coiValidAndApproved;
-  const handleSendAgreement = () =>
-    handleAction(
-      "send_agreement",
-      { agreement_type: "carrier_agreement", carrier_id: carrier.id },
-      "agreement",
-    );
-
   // ─────────────── Handle   request approval ──────────────────────────────────────────
 
   const canRequestApproval =
@@ -169,31 +157,6 @@ export default function ActionButtons() {
           {loadingAction === "requesting"
             ? "Processing request..."
             : "Request Carrier  Approval"}
-        </button>
-      </div>
-    );
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────────────────
-  if (showAgreementButton) {
-    return (
-      <div className="d-flex gap-2 flex-wrap">
-        <button
-          className="btn btn-sm fw-medium text-white"
-          style={{ backgroundColor: "#1a3a5c", fontSize: "13px" }}
-          disabled={
-            loadingAction !== null || loadingAction === "agreement_sent"
-          }
-          onClick={() => {
-            handleSendAgreement();
-          }}
-        >
-          <i className="bi bi-send me-1" />{" "}
-          {loadingAction === "agreement"
-            ? "Processing..."
-            : loadingAction === "agreement_sent"
-              ? "Agreement Sent"
-              : "Send Carrier Agreement"}
         </button>
       </div>
     );

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { SectionCard, FormRow } from "../../../components/UIElements";
-import { useShippersContext } from "../../../Context/Clients";
+import { useClientsContext } from "../../../../../Helpers/Clients";
 
 import { useAuth } from "../../../../Auth/AuthContext";
 import AddClient from "../../Clients/components/AddClient";
@@ -18,17 +18,17 @@ export default function CustomerInfo({
   const [showDropdown, setShowDropdown] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
-  const { data: Shippers = [] } = useShippersContext();
+  const { data: clients = [] } = useClientsContext();
 
   const { session } = useAuth();
 
-  const myShippers = Shippers.filter((s) => s.agent === session!.user.id);
+  const myclients = clients.filter((s) => s.agent === session!.user.id);
 
   const filtered = search
-    ? (myShippers as any[]).filter((c) =>
+    ? (myclients as any[]).filter((c) =>
         c.name?.toLowerCase().includes(search.toLowerCase()),
       )
-    : (myShippers as any[]);
+    : (myclients as any[]);
 
   const handleSelect = (customer: any) => {
     setSelectedCustomer(customer);

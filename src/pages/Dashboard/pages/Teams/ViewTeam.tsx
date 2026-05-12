@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
-import { useAgentsContext, useTeamsContext } from "../../../../Helpers/Agents";
+import { useTeamsContext } from "../../../../Helpers/Agents";
 import { SectionCard } from "../../components/UIElements";
 import { AgentsColumns } from "../Agents/components/AgentsColumns";
 import TableLayout from "../../components/TableLayout";
-import { statusColors } from "../../../../UIElements/Badge";
-import { useAction } from "../../../../Helpers/utils";
+import { StatusPill } from "../../../../UIElements/StatusPill";
+import {
+  useAction,
+  useInvalidate,
+  useRemoveFromCache,
+} from "../../../../Helpers/utils";
 import { InlineEditActions } from "../../components/EditButtons";
 
 // ──────────────────────────────────────────────────────────────────
@@ -23,51 +27,18 @@ const fields = [
 
 // ──────────────────────────────────────────────────────────────────
 
-const StatusPill = ({
-  active,
-  isEditing,
-  onToggle,
-}: {
-  active: boolean;
-  isEditing?: boolean;
-  onToggle?: (value: boolean) => void;
-}) => {
-  if (isEditing) {
-    return (
-      <div className="d-flex gap-2">
-        <button
-          className={`btn btn-sm ${active ? "btn-outline-danger" : "btn-outline-success"}`}
-          style={{ fontSize: 12, borderRadius: 20 }}
-          onClick={() => onToggle?.(!active)}
-        >
-          {active ? "Disable" : "Activate"}
-        </button>
-      </div>
-    );
-  }
-
-  const s = active ? statusColors.success : statusColors.danger;
-  return (
-    <span className="badge" style={{ background: s.bg, color: s.color }}>
-      {active ? "Active" : "Inactive"}
-    </span>
-  );
-};
-
-// ──────────────────────────────────────────────────────────────────
-
 export default function ViewTeam() {
   const navigate = useNavigate();
   const { teamid } = useParams();
+  const invalidate = useInvalidate();
+  const removeFromCache = useRemoveFromCache();
 
   const { handleAction, loadingAction } = useAction(["teams"]);
   const isSaving = loadingAction === "saving";
 
   const { data: teams = [] } = useTeamsContext();
-  const { data: agents = [] } = useAgentsContext();
-
-  const team = teams.find((t) => t.id === Number(teamid));
-  const members = agents.filter((a) => a.team === Number(teamid));
+  const team = (teams as any[]).find((t) => t.id === Number(teamid));
+  const members = team?.agents;
 
   const [isEditing, setIsEditing] = useState(false);
   const [form, setForm] = useState({
@@ -77,15 +48,13 @@ export default function ViewTeam() {
   });
 
   if (!team) return <div>Team not found</div>;
+
   // ──────────────────────────────────────────────────────────────────
 
   const handleSave = async () => {
-    try {
-      await handleAction("edit_team", form, "saving");
-      setIsEditing(false);
-    } catch (err: any) {
-      // handle error if needed
-    }
+    await handleAction("edit_team", { ...form, id: team.id }, "saving");
+    invalidate(["agents"]);
+    setIsEditing(false);
   };
   // ──────────────────────────────────────────────────────────────────
   const resetForm = () => {
@@ -95,6 +64,13 @@ export default function ViewTeam() {
       is_active: team.is_active,
     });
     setIsEditing(false);
+  };
+  // ──────────────────────────────────────────────────────────────────
+  const handleDelete = async () => {
+    if (!window.confirm(`Delete ${team.name}? This cannot be undone.`)) return;
+    await handleAction("delete_team", { id: team.id }, "deleting");
+    removeFromCache(["teams"], team.id);
+    navigate("/dashboard/teams");
   };
 
   return (
@@ -112,20 +88,31 @@ export default function ViewTeam() {
         className="card border shadow-sm mb-3"
         style={{ borderRadius: "12px" }}
       >
-        <div className="card-body p-4">
-          <h5 className="fw-semibold mb-1" style={{ color: "#1a3a5c" }}>
-            {team.name}
-          </h5>
-          <div className="text-muted" style={{ fontSize: "13px" }}>
-            <strong>Registered on:</strong>{" "}
-            {new Date(team.created_at).toLocaleDateString("en-US", {
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })}
-            {" · "}
-            <strong>Members:</strong> {members.length}
+        <div className="card-body p-4 d-flex justify-content-between align-items-start">
+          <div>
+            <h5 className="fw-semibold mb-1" style={{ color: "#1a3a5c" }}>
+              {team.name}
+            </h5>
+            <div className="text-muted" style={{ fontSize: "13px" }}>
+              <strong>Registered on:</strong>{" "}
+              {new Date(team.created_at).toLocaleDateString("en-US", {
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+              })}
+              {" · "}
+              <strong>Members:</strong> {members.length}
+            </div>
           </div>
+          <button
+            className="btn btn-sm btn-outline-danger"
+            style={{ fontSize: "12px" }}
+            onClick={handleDelete}
+            disabled={loadingAction === "deleting"}
+          >
+            <i className="bi bi-trash" />{" "}
+            {loadingAction === "deleting" ? "Deleting..." : "Delete"}
+          </button>
         </div>
       </div>
 

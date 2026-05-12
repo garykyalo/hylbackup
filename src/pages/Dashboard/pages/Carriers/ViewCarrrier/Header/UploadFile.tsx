@@ -32,6 +32,7 @@ export default function UploadDocument({
     setLoadingAction("uploading"); // show loading immediately
     try {
       const uploaddata = await uploadDoc(file!, pathkey);
+
       if (!uploaddata) throw new Error("File upload failed.");
       await handleAction(
         "add_carrier_doc",
@@ -50,6 +51,44 @@ export default function UploadDocument({
       setLoadingAction(null);
     }
   };
+
+  //────────────────────────────────────────────────────────────────────────────────────────────
+  if (pathkey === "agreement") {
+    const agreementExpired =
+      carrier?.agreement &&
+      carrier.agreement.expires_at !== null &&
+      new Date(carrier.agreement.expires_at) < new Date();
+    const coiValidAndApproved =
+      carrier?.coi?.status === "approved" &&
+      new Date(carrier.coi.expires_at) > new Date();
+    const showAgreementButton =
+      carrier?.status === "approved" &&
+      (!carrier?.agreement || agreementExpired) &&
+      coiValidAndApproved;
+
+    if (!showAgreementButton) return null;
+
+    return (
+      <button
+        className="btn btn-sm fw-medium text-white w-100 my-3"
+        style={{ backgroundColor: "#1a3a5c", fontSize: "12px" }}
+        disabled={loadingAction !== null}
+        onClick={() =>
+          handleAction(
+            "send_agreement",
+            { agreement_type: "carrier_agreement", carrier_id: carrier.id },
+            "agreement",
+          )
+        }
+      >
+        <i className="bi bi-send me-2" />
+        {loadingAction === "agreement"
+          ? "Processing..."
+          : "Send Carrier Agreement"}
+      </button>
+    );
+  }
+  //──────────────────────────────────────────────────────────────────────────────────────────
   return (
     <>
       {message && (

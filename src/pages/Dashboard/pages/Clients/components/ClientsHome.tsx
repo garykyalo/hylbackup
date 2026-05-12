@@ -1,5 +1,5 @@
 import TableLayout from "../../../components/TableLayout";
-import { useShippersContext } from "../../../Context/Clients";
+import { useClientsContext } from "../../../../../Helpers/Clients";
 import PageHeader from "../../../components/PageHeader";
 import { getClientsColumns } from "./ClientsColumns";
 import { useState } from "react";
@@ -8,7 +8,7 @@ import ClientModal from "./ClientModal";
 export default function ClientsHome() {
   const [showModal, setShowModal] = useState(false);
   const [search, setSearch] = useState("");
-  const { data: clients = [] } = useShippersContext();
+  const { data: clients = [] } = useClientsContext();
   const filtered = clients.filter((c) =>
     [c.name, c.email, c.phone].some((val) =>
       val?.toLowerCase().includes(search.toLowerCase()),

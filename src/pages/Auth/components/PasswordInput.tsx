@@ -23,6 +23,7 @@ export default function PasswordInput({
         placeholder={placeholder}
         value={value}
         onChange={onChange}
+        required
       />
       <button
         type="button"

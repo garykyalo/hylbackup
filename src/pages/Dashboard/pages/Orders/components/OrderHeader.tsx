@@ -2,10 +2,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useOrderById } from "../../../../../Helpers/Orders";
 import { DataState } from "../../../components/LoadState";
 import { SecondaryButton } from "../../../components/UIElements";
-import { useState } from "react";
-import { invokeFunction } from "../../../../../Helpers/utils";
-import { addToCache } from "../../../../../Helpers/Cache";
-import { useQueryClient } from "@tanstack/react-query";
+import { useAction } from "../../../../../Helpers/utils";
 
 const formatDate = (date?: string) => {
   if (!date) return "—";
@@ -17,11 +14,11 @@ const formatDate = (date?: string) => {
 };
 
 export default function OrderHeader() {
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { orderid } = useParams();
   const { order, isLoading } = useOrderById(orderid!);
-  const [isDuplicating, setIsDuplicating] = useState(false);
+  const { handleAction, loadingAction } = useAction(["orders"]);
+  const isDuplicating = loadingAction === "duplicate";
 
   if (isLoading || !order)
     return (
@@ -29,17 +26,13 @@ export default function OrderHeader() {
     );
 
   const handleDuplicate = async () => {
-    setIsDuplicating(true);
-    try {
-      const result = await invokeFunction({
-        action: "duplicate_order",
-        data: { order_id: order.id },
-      });
-      addToCache(queryClient, ["orders"], result);
-      navigate(`/dashboard/orders/${result.id}`);
-    } finally {
-      setIsDuplicating(false);
-    }
+    const result = await handleAction(
+      "duplicate_order",
+      { order_id: order.id },
+      "duplicate",
+      "add",
+    );
+    navigate(`/dashboard/orders/${result.id}`);
   };
 
   //─────── Return hender component ────────────────────────────────────────

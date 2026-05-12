@@ -3,9 +3,10 @@ import { SectionCard, SecondaryButton } from "../../../components/UIElements";
 
 import StepFlow, { FlowStep } from "../AddOrder/StepsWrapper";
 import VehicleInfo from "./VehicleInfo";
-import { ItemAddressStep } from "../AddOrder/AddressBlock";
+import ItemAddressStep from "./AddItemSteps";
 import { validateAddress, validateVehicleInfo } from "../OrderUtils";
 import { FormFieldType, ORDER_ITEM } from "../AddOrder/FormField";
+import { getAddress } from "../OrderUtils";
 
 // ─────────────────────────────────────────────────────────────────────────────
 export default function AddOrderItem({
@@ -21,7 +22,10 @@ export default function AddOrderItem({
   orderOrigin: any;
   orderDestination: any;
 }) {
+  console.log("order origin", orderOrigin);
+  console.log("order dest", orderDestination);
   const [draft, setDraft] = useState(initialData ?? ORDER_ITEM);
+  console.log("order item", draft);
 
   const steps: FlowStep[] = [
     {
@@ -29,7 +33,7 @@ export default function AddOrderItem({
       content: <VehicleInfo data={draft} onChange={setDraft} />,
     },
     {
-      validate: () => validateAddress("origin", draft),
+      validate: () => validateAddress(getAddress(draft, "origin")),
       content: (
         <ItemAddressStep
           key="origin"
@@ -42,7 +46,7 @@ export default function AddOrderItem({
       ),
     },
     {
-      validate: () => validateAddress("destination", draft),
+      validate: () => validateAddress(getAddress(draft, "destination")),
       content: (
         <ItemAddressStep
           key="destination"

@@ -1,13 +1,13 @@
 import { SectionCard } from "../../../components/UIElements";
 import { InfoField } from "../OrderUtils";
 
-export default function ShipperInfo({ order }: { order: any }) {
-  const shipperAddress = (shipper: any) =>
-    `${shipper.billing_street}, ${shipper.billing_city}, ${shipper.billing_state} ${shipper.billing_zip}, ${shipper.billing_country}`;
-  const address = shipperAddress(order.shippers);
+export default function ShipperInfo({ client }: { client: any }) {
+  const shipperAddress = (clientaddress: any) =>
+    `${clientaddress.street}, ${clientaddress.city}, ${clientaddress.state} ${clientaddress.zip}, ${clientaddress.country}`;
+  const address = shipperAddress(client?.address);
   const shipperdetails = [
-    { label: "Customer", value: order.shippers?.name },
-    { label: "Company Name", value: order.shippers?.company_name },
+    { label: "Customer", value: client.name },
+    { label: "Company Name", value: client.company_name },
     { label: "Billing Address", value: address },
   ];
 

@@ -13,7 +13,7 @@ export default function RouteInfo({
 }) {
   const [showMap, setShowMap] = useState(false);
   const [editingRoute, setEditingRoute] = useState<{
-    item: any;
+    data: any;
     tab: "origin" | "destination";
   } | null>(null);
   //───────────────────────────────────────────────────────
@@ -51,19 +51,37 @@ export default function RouteInfo({
         <div className="row g-3">
           <div className="col-6">
             <LocationCard
-              order={order}
-              prefix="origin"
+              address={order.origin}
+              contact={order.origin_contact}
+              phone={order.origin_phone}
               label="Origin"
-              onClick={() => setEditingRoute({ item: order, tab: "origin" })}
+              onClick={() =>
+                setEditingRoute({
+                  tab: "origin",
+                  data: {
+                    address: order.origin,
+                    contact: order.origin_contact,
+                    phone: order.origin_phone,
+                  },
+                })
+              }
             />
           </div>
           <div className="col-6">
             <LocationCard
-              order={order}
-              prefix="destination"
+              address={order.destination}
+              contact={order.destination_contact}
+              phone={order.destination_phone}
               label="Destination"
               onClick={() =>
-                setEditingRoute({ item: order, tab: "destination" })
+                setEditingRoute({
+                  tab: "destination",
+                  data: {
+                    address: order.destination,
+                    contact: order.destination_contact,
+                    phone: order.destination_phone,
+                  },
+                })
               }
             />
           </div>
@@ -73,7 +91,7 @@ export default function RouteInfo({
       {showMap && <MapModal order={order} onClose={() => setShowMap(false)} />}
       {editingRoute && (
         <EditItemModal
-          item={order}
+          data={editingRoute.data}
           tab={editingRoute.tab}
           onClose={() => setEditingRoute(null)}
           onSave={handleSave}

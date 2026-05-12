@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../Auth/AuthContext";
-import { useAgentsContext, useTeamsContext } from "../../../../Helpers/Agents";
+import { useAgentsContext } from "../../../../Helpers/Agents";
 import { useOrdersContext } from "../../../../Helpers/Orders";
 import AgentsHeader from "./components/Agentsheader";
 import { useState } from "react";
@@ -18,24 +18,21 @@ export default function ViewAgent({
   const [showEditModal, setShowEditModal] = useState(false);
   // ───────────────────────────────────────────────────────────────────
   const [activeTab, setActiveTab] = useState<"profile" | "orders">("profile");
+  const [successMsg, setSuccessMsg] = useState("");
   const { agentid } = useParams();
   const { profile } = useAuth();
   const { data: agents = [] } = useAgentsContext();
   const { data: orders = [] } = useOrdersContext();
-  const { data: teams = [] } = useTeamsContext();
-  // ───────────────────────────────────────────────────────────────────
 
-  const agentData = isOwnProfile
-    ? profile
-    : agents.find((a) => a.id === agentid);
+  // ───────────────────────────────────────────────────────────────────
+  const targetId = isOwnProfile ? profile?.id : agentid;
+  const agentData = agents.find((a: any) => a.id === targetId);
 
   if (!agentData) return null;
   // ───────────────────────────────────────────────────────────────────
 
-  const agentOrders = orders.filter((o) => o.agent === agentData.id);
-  const teamName =
-    teams.find((t) => t.id === agentData.team_id)?.name ?? "Not assigned";
-
+  const agentOrders = orders.filter((o: any) => o.agent === agentData.id);
+  const teamName = agentData?.teams?.name ?? "Not Assigned";
   const columns = getOrderColumns(navigate);
   // ───────────────────────────────────────────────────────────────────
   return (
@@ -46,6 +43,17 @@ export default function ViewAgent({
         orderCount={agentOrders.length}
         setShowEditModal={setShowEditModal}
       />
+      {successMsg && (
+        <div
+          className="alert alert-success d-flex align-items-center gap-2 py-2 px-3 mb-3"
+          style={{ borderRadius: "10px", fontSize: "14px" }}
+        >
+          <span>✓</span>
+          <span>
+            <strong>{successMsg}</strong>
+          </span>
+        </div>
+      )}
 
       {/* Tabs  */}
       <div className="d-flex gap-1 mb-3">
@@ -82,6 +90,7 @@ export default function ViewAgent({
       {showEditModal && (
         <EditAgentModal
           agentData={agentData}
+          setSuccessMsg={setSuccessMsg}
           onClose={() => setShowEditModal(false)}
         />
       )}

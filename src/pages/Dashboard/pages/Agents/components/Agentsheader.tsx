@@ -16,7 +16,7 @@ export default function AgentsHeader({
   setShowEditModal: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const navigate = useNavigate();
-  const [resetSent, setResetSent] = useState(true);
+  const [resetSent, setResetSent] = useState(false);
 
   if (!agentData) return null;
   // ────────────────────────────────────────────────────────────────
@@ -25,7 +25,7 @@ export default function AgentsHeader({
     const { error } = await supabase.auth.resetPasswordForEmail(
       agentData.email,
       {
-        redirectTo: `${import.meta.env.VITE_SITE_URL}/reset-password`,
+        redirectTo: `${window.location.origin}/setpassword`,
       },
     );
     if (!error) setResetSent(true);

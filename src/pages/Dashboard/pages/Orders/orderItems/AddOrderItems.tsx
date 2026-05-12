@@ -2,9 +2,10 @@ import { SectionCard } from "../../../components/UIElements";
 import { useState } from "react";
 import AddOrderItem from "./addItemModal";
 import { FormFieldType } from "../AddOrder/FormField";
-import { pickAddress } from "../AddOrder/AddressBlock";
+import { getAddress } from "../OrderUtils";
 import ItemCardUI from "./ItemCardUI";
 import EditItemModal from "./editItemModal";
+import { sliceItemData } from "./itemUtils";
 
 // ──────────────────────────────────────────────────────────────────────
 
@@ -15,6 +16,7 @@ export default function OrderItems({
   data: any;
   onChange: (updated: FormFieldType["order_items"]) => void;
 }) {
+  console.log("data here", data);
   const [showModal, setShowModal] = useState(false);
   const [draftitems, setDraftItems] = useState(data.order_items);
   //─────────────────────────────────────────────────────────────────────────
@@ -31,9 +33,20 @@ export default function OrderItems({
     setShowModal(false);
   };
   //─────────────────────────────────────────────────────────────────────────
-  const handleEdit = (item: FormFieldType["order_items"][number]) => {
+  const handleEdit = async (editedData: any) => {
+    const updatedItem = {
+      ...editingItem!.item,
+      ...(editingItem!.tab === "vehicle"
+        ? editedData
+        : {
+            [editingItem!.tab]: editedData.address,
+            [`${editingItem!.tab}_contact`]: editedData.contact,
+            [`${editingItem!.tab}_phone`]: editedData.phone,
+          }),
+    };
+
     const updatedItems = draftitems.map((d: any, i: any) =>
-      i === editingItem!.index ? item : d,
+      i === editingItem!.index ? updatedItem : d,
     );
     setDraftItems(updatedItems);
     onChange(updatedItems);
@@ -78,7 +91,7 @@ export default function OrderItems({
       </SectionCard>
       {editingItem && (
         <EditItemModal
-          item={editingItem.item}
+          data={sliceItemData(editingItem.item, editingItem.tab)}
           tab={editingItem.tab}
           onClose={() => setEditingItem(null)}
           onSave={handleEdit}
@@ -86,8 +99,8 @@ export default function OrderItems({
       )}
       {showModal && (
         <AddOrderItem
-          orderOrigin={pickAddress(data, "origin")}
-          orderDestination={pickAddress(data, "destination")}
+          orderOrigin={getAddress(data, "origin")}
+          orderDestination={getAddress(data, "destination")}
           initialData={null}
           onSave={handleSave}
           onClose={() => setShowModal(false)}

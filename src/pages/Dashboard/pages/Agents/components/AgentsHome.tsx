@@ -2,9 +2,9 @@ import { useState } from "react";
 import PageHeader from "../../../components/PageHeader";
 import TableLayout from "../../../components/TableLayout";
 import { AgentsColumns } from "./AgentsColumns";
-import AddUser from "./AddAgent";
 import { useAgentsContext } from "../../../../../Helpers/Agents";
 import { useNavigate } from "react-router-dom";
+import EditAgentModal from "./EditAgentModal";
 
 export default function AgentsHome() {
   const [showModal, setShowModal] = useState(false);
@@ -13,7 +13,6 @@ export default function AgentsHome() {
 
   // ───────────────────────────────────────────────────────────────
   const { data: rawAgents = [] } = useAgentsContext();
-
   const statusOrder: Record<string, number> = {
     active: 0,
     pending: 1,
@@ -21,7 +20,7 @@ export default function AgentsHome() {
   };
   const roleOrder: Record<string, number> = { admin: 0, agent: 1 };
 
-  const agents = [...rawAgents].sort((a, b) => {
+  const agents = [...rawAgents].sort((a: any, b: any) => {
     const statusDiff =
       (statusOrder[a.status] ?? 3) - (statusOrder[b.status] ?? 3);
     if (statusDiff !== 0) return statusDiff;
@@ -45,7 +44,7 @@ export default function AgentsHome() {
         >
           <span>✓</span>
           <span>
-            Agent has been added. <strong>{successMsg}</strong>
+            <strong>{successMsg}</strong>
           </span>
         </div>
       )}
@@ -57,11 +56,11 @@ export default function AgentsHome() {
           navigate(`/dashboard/agents/${agent.id}`),
         )}
       />
+
       {showModal && (
-        <AddUser
-          agents={agents}
-          setShowModal={setShowModal}
+        <EditAgentModal
           setSuccessMsg={setSuccessMsg}
+          onClose={() => setShowModal(false)}
         />
       )}
     </>
