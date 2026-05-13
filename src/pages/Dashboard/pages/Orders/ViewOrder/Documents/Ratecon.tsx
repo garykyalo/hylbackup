@@ -20,17 +20,14 @@ export default function RateCon() {
   };
   // ── Handle download  ──────────────────────────────────────────────────────
   const DownloadFile = async () => {
-    const ratecon = order.order_agreements?.find(
-      (a: any) => a.agreement_type === "ratecon",
+    await handleDownload(
+      order.ratecon_agreement.file_path,
+      order.ratecon_agreement.file_name,
     );
-    const rateconPath = ratecon?.file_path?.replace("documents/", "");
-    const filename = `HYL_${order.id}_ratecon`;
-
-    await handleDownload(rateconPath, filename);
   };
 
   // ── State 1: Send ──────────────────────────────────────────────────────
-  if (order.status === "carrier_assigned")
+  if (order.carrier && !order.ratecon_agreement)
     return (
       <>
         <button
@@ -50,7 +47,7 @@ export default function RateCon() {
     );
 
   // ── State 2: Awaiting ──────────────────────────────────────────────────
-  if (order.status === "ratecon_sent")
+  if (order.ratecon_agreement && !order.ratecon_agreement.signed_at)
     return (
       <>
         <div

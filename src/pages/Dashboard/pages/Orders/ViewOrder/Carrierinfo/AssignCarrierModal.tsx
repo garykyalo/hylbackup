@@ -2,14 +2,14 @@ import { useState } from "react";
 import ConfirmCarrierAssignment from "./ConfirmCarrierAssignment";
 import { useCarriersContext } from "../../../../../../Helpers/Carriers";
 
-const today = new Date();
-
 const isEligible = (c: any) => {
   const isApproved = c.status === "approved";
-  const hasW9 = !!c.w9_path;
+  const hasW9 = !!c.w9;
   const hasValidCoi =
-    c.carrier_coi?.[0] && new Date(c.carrier_coi[0].expiration_date) > today;
-  const hasSigned = c.carrier_agreements?.[0]?.agreement_status === "signed";
+    c.coi?.status === "approved" && new Date(c.coi.expires_at) > new Date();
+  const hasSigned =
+    c.agreement?.status === "signed" &&
+    new Date(c.agreement.expires_at) > new Date();
   return isApproved && hasW9 && hasValidCoi && hasSigned;
 };
 

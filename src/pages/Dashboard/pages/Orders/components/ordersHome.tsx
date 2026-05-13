@@ -20,11 +20,11 @@ export default function OrdersHome() {
   // ───────────────────────────────────────────────────────────────────────
   const filteredOrders = search
     ? orders.filter(
-        (o) =>
+        (o: any) =>
           o.id?.toString().includes(search) ||
           o.shippers?.name?.toLowerCase().includes(search.toLowerCase()),
       )
-    : orders.filter((o) => {
+    : orders.filter((o: any) => {
         const inRange =
           !range || (o.created_at >= range.start && o.created_at < range.end);
         const inAgent = !agent || o.agents?.name === agent;
@@ -33,21 +33,24 @@ export default function OrdersHome() {
 
   // ──────── Download file───────────────────────────────────────────────────────────────
   const handleExport = () => {
-    const exportOrders: Record<string, any>[] = filteredOrders.map((o) => ({
-      "Order Creation Date": o.created_at?.slice(0, 10),
-      "Ratecon  Status": o.ratecon_agreement?.status || "not sent",
-      "Shipper  Status": o.shipper_agreement?.status || "not sent",
-      "Order Number": o.order_number,
-      "Client Name": o.shippers?.name,
-      "Agent Name": o.agents?.name,
-      "Carrier Name": o.carriers?.carrier_name,
-      "Total Tariff": o.total_tariff,
-      "Carrier Pay": o.carrier_pay,
-      "Broker Fee": o.broker_fee,
-      "Pickup Date": o.eta_pickup,
-      "Delivery Date": o.eta_delivery,
-      "Commission Paid": o.commission_paid ? "Yes" : "No",
-    }));
+    const exportOrders: Record<string, any>[] = filteredOrders.map(
+      (o: any) => ({
+        "Order Creation Date": o.created_at?.slice(0, 10),
+        "Ratecon  Status": o.ratecon_agreement?.status || "not sent",
+        "Shipper  Status": o.shipper_agreement?.status || "not sent",
+        "Order Number": o.order_number,
+        "Client Name": o.shippers?.name,
+        "Agent Name": o.agents?.name,
+        "Carrier Name": o.carriers?.carrier_name,
+        "Total Tariff": o.total_tariff,
+        "Carrier Pay": o.carrier_pay,
+        "Broker Fee": o.broker_fee,
+        "Pickup Date": o.eta_pickup,
+        "Delivery Date": o.eta_delivery,
+        "Dispatch Date": o.dispatch_date,
+        "Commission Paid": o.commission_paid ? "Yes" : "No",
+      }),
+    );
 
     const headers = Object.keys(exportOrders[0]);
     const rows = exportOrders.map((row) =>

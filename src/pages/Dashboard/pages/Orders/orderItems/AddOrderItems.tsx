@@ -16,7 +16,6 @@ export default function OrderItems({
   data: any;
   onChange: (updated: FormFieldType["order_items"]) => void;
 }) {
-  console.log("data here", data);
   const [showModal, setShowModal] = useState(false);
   const [draftitems, setDraftItems] = useState(data.order_items);
   //─────────────────────────────────────────────────────────────────────────
@@ -91,17 +90,15 @@ export default function OrderItems({
       </SectionCard>
       {editingItem && (
         <EditItemModal
-          data={sliceItemData(editingItem.item, editingItem.tab)}
           tab={editingItem.tab}
+          item={editingItem.item}
           onClose={() => setEditingItem(null)}
-          onSave={handleEdit}
         />
       )}
       {showModal && (
         <AddOrderItem
           orderOrigin={getAddress(data, "origin")}
           orderDestination={getAddress(data, "destination")}
-          initialData={null}
           onSave={handleSave}
           onClose={() => setShowModal(false)}
         />

@@ -10,13 +10,6 @@ export default function ShipperAgreement() {
   const { handleAction, loadingAction } = useAction(["orders"]);
   const isSending = loadingAction === "send";
 
-  const NotSigned = [
-    "new",
-    "carrier_assigned",
-    "ratecon_sent",
-    "ratecon_signed",
-  ];
-
   if (!order) return null;
 
   const handleSend = async () => {
@@ -27,15 +20,14 @@ export default function ShipperAgreement() {
     );
   };
   const DownloadFile = async () => {
-    const agreement = order.order_agreements?.find(
-      (a: any) => a.agreement_type === "shipper",
+    await handleDownload(
+      order.shipper_agreement.file_path,
+      order.shipper_agreement.file_name,
     );
-    const path = agreement?.file_path?.replace("documents/", "");
-    await handleDownload(path, `HYL_${order.id}_shipper_agreement`);
   };
 
   // ── State 1: Send ──────────────────────────────────────────────────────
-  if (NotSigned.includes(order.status))
+  if (!order.shipper_agreement)
     return (
       <>
         <button
@@ -55,7 +47,7 @@ export default function ShipperAgreement() {
     );
 
   // ── State 2: Awaiting ──────────────────────────────────────────────────
-  if (order.status === "shipper_sent")
+  if (order.shipper_agreement && !order.shipper_agreement.signed_at) {
     return (
       <>
         <div
@@ -68,6 +60,7 @@ export default function ShipperAgreement() {
         <hr />
       </>
     );
+  }
 
   // ── State 3: Download ──────────────────────────────────────────────────
   return (

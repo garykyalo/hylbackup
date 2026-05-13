@@ -109,15 +109,21 @@ export const handleDownload = async (filePath: string, fileName: string) => {
 };
 
 //────────────── upload Documents ─────────────────────────
-export async function uploadDoc(file: File, folder: string) {
-  const filePath = `${folder}/${Date.now()}-${file.name}`;
+export async function uploadDoc(
+  file: File,
+  pathkey: "w9" | "coi" | "agreement",
+  carrier: any,
+) {
+  const timestamp = Date.now();
+  const fileName = `usdot_${carrier.usdot}_${pathkey}_${timestamp}`;
+
+  const filePath = `${pathkey}/${fileName}`; // ← type as folder
   const { data, error } = await supabase.storage
     .from("documents")
     .upload(filePath, file);
-  if (error) {
-    return null;
-  }
-  return data;
+
+  if (error) return null;
+  return { ...data, displayName: fileName };
 }
 
 //───────────────────────────────────────────────────────────────────

@@ -1,33 +1,16 @@
+// RouteInfo.tsx
 import { useState } from "react";
 import { SectionCard } from "../../../components/UIElements";
 import LocationCard from "../components/Location";
 import MapModal from "./MapModal";
-import EditItemModal from "../orderItems/editItemModal";
+import EditAddressModal from "./EditAddressModal";
 
-export default function RouteInfo({
-  order,
-  onSave,
-}: {
-  order: any;
-  onSave: (data: any) => Promise<void>;
-}) {
+export default function RouteInfo({ order }: { order: any }) {
   const [showMap, setShowMap] = useState(false);
   const [editingRoute, setEditingRoute] = useState<{
     data: any;
     tab: "origin" | "destination";
   } | null>(null);
-  //───────────────────────────────────────────────────────
-  const handleSave = async (data: any) => {
-    try {
-      const result = await onSave({ ...data, action: "edit_order_address" });
-    } catch (err) {
-      throw err;
-    } finally {
-      setEditingRoute(null);
-    }
-  };
-
-  //───────────────────────────────────────────────────────
 
   return (
     <>
@@ -90,11 +73,11 @@ export default function RouteInfo({
 
       {showMap && <MapModal order={order} onClose={() => setShowMap(false)} />}
       {editingRoute && (
-        <EditItemModal
+        <EditAddressModal
           data={editingRoute.data}
           tab={editingRoute.tab}
+          order={order}
           onClose={() => setEditingRoute(null)}
-          onSave={handleSave}
         />
       )}
     </>

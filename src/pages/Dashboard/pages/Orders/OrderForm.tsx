@@ -39,13 +39,11 @@ export default function OrderForm({ mode }: { mode: string }) {
   // ── Submit ─────────────────────────────────────────────────────────────────
 
   const handleSubmit = async () => {
-    console.log("form being submited", form);
     try {
       const result = await handleAction("add_order", form, "submit", "add");
       navigate(`/dashboard/orders/${result.id}`);
     } catch (err: any) {}
   };
-  console.log("form data", form);
 
   // ── Steps ──────────────────────────────────────────────────────────────────
   const steps: FlowStep[] = [

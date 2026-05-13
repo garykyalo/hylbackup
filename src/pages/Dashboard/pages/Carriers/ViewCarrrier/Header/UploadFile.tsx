@@ -15,7 +15,7 @@ export default function UploadDocument({
   setShowUpload: React.Dispatch<React.SetStateAction<boolean>>;
   fileLabel: string;
   dateLabel: string;
-  pathkey: string;
+  pathkey: "w9" | "coi" | "agreement";
 }) {
   //──────────────────────────────────────────────────────────────
   const [message, setMessage] = useState<string | null>(null);
@@ -29,9 +29,9 @@ export default function UploadDocument({
   const uploading = loadingAction === "uploading";
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoadingAction("uploading"); // show loading immediately
+    setLoadingAction("uploading");
     try {
-      const uploaddata = await uploadDoc(file!, pathkey);
+      const uploaddata = await uploadDoc(file!, pathkey, carrier);
 
       if (!uploaddata) throw new Error("File upload failed.");
       await handleAction(
@@ -41,6 +41,7 @@ export default function UploadDocument({
           carrier_id: carrier.id,
           expires_at: date,
           file_path: uploaddata.path,
+          file_name: uploaddata.displayName,
         },
         "uploading",
       );

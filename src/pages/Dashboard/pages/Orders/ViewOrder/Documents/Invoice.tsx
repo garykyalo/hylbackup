@@ -9,11 +9,11 @@ export default function Invoice() {
   return (
     <GenerateDocumentButton
       orderId={order.id}
-      filePath={order.invoice_file_path}
+      filePath={order.invoice.file_path}
+      fileName={order.invoice.file_name}
       action="generate_invoice"
       send_action="send_invoice"
       label="Invoice"
-      filePrefix="INV"
     />
   );
 }

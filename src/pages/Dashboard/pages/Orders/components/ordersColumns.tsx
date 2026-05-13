@@ -39,12 +39,22 @@ export const getOrderColumns = (navigate: any) => [
   },
   {
     header: "Carrier",
-    render: (order: any) => order.carriers?.carrier_name ?? "—",
+    render: (order: any) => order.carrier?.carrier_name ?? "—",
+  },
+  {
+    header: "Dispatch Date",
+    render: (order: any) =>
+      order.dispatch_date
+        ? new Date(order.dispatch_date).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          })
+        : "—",
   },
 
   { header: "Tariff", render: (order: any) => fmt(order.total_tariff) },
-  { header: "Carrier Pay", render: (order: any) => fmt(order.carrier_pay) },
-  { header: "Broker Fee", render: (order: any) => fmt(order.broker_fee) },
+
   {
     header: "Shipper Status",
     render: (order: any) => (

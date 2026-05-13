@@ -27,7 +27,6 @@ export default function ItemAddressStep({
     setUseOrder(value);
     if (value) prefill();
   };
-  console.log("data in the step", data);
 
   return (
     <>

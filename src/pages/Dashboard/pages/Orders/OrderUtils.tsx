@@ -1,4 +1,4 @@
-import { FormFieldType, ITEM_FIELDS } from "./AddOrder/FormField";
+import { ITEM_FIELDS } from "./AddOrder/FormField";
 import { StatusColor, Badge } from "../../../../UIElements/Badge";
 // ─────────── Calculate  tarrif display───────────────────────────────────────
 export const fmt = (n?: number | null) =>

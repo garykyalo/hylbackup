@@ -6,22 +6,22 @@ import CarrierInfo from "./ViewOrder/Carrierinfo/Carrierinfo";
 
 import Documents from "./ViewOrder/Documents/Documents";
 import ViewOrderItems from "./orderItems/ViewOrderItems";
-import { useQueryClient } from "@tanstack/react-query";
 
 import OtherInfoCard from "./ViewOrder/OtherInfo";
 import RouteInfo from "./ViewOrder/RouteInfo";
 import ShipperInfo from "./ViewOrder/ShipperInfo";
 import TariffInfo from "./ViewOrder/TarrifInfo";
 
-import { invokeFunction } from "../../../../Helpers/utils";
-import { updateCache } from "../../../../Helpers/utils";
 import { useOrderById } from "../../../../Helpers/Orders";
+import { useAction } from "../../../../Helpers/utils";
+import TeamInfo from "./ViewOrder/TeamInfo";
 
 export default function ViewOrder() {
-  const queryClient = useQueryClient();
-
   const { orderid } = useParams();
   const { order, isLoading } = useOrderById(orderid!);
+  const { handleAction, loadingAction } = useAction(["orders"]);
+  const saving = loadingAction === "save";
+
   //── Handles no carrier and loading ────────────────────────────────────────────────────────────
   if (isLoading || !order) {
     return <DataState isLoading={isLoading} data={order} title="Order" />;
@@ -29,14 +29,7 @@ export default function ViewOrder() {
   //──  handle save after edit ─────────────────────────────────────────────────
 
   const handleSave = async (data: any) => {
-    try {
-      const { action = "edit_order", ...rest } = data;
-      const result = await invokeFunction({ action: action, data: rest });
-      updateCache(queryClient, ["orders"], [result]);
-    } catch (err) {
-      throw err;
-    } finally {
-    }
+    return handleAction("edit_order", data, "save");
   };
   //─────────────────────────────────────────────────────────────────────────────────────────
   return (
@@ -54,13 +47,14 @@ export default function ViewOrder() {
               <OtherInfoCard order={order} onSave={handleSave} />
             </div>
             <div className="col-12">
-              <RouteInfo order={order} onSave={handleSave} />
+              <RouteInfo order={order} />
             </div>
           </div>
         </div>
 
         {/* ── RIGHT COLUMN ── */}
         <div className="col-12 col-lg-4">
+          <TeamInfo order={order} onSave={handleSave} saving={saving} />
           <CarrierInfo />
           <Documents />
         </div>

@@ -5,27 +5,25 @@ import StepFlow, { FlowStep } from "../AddOrder/StepsWrapper";
 import VehicleInfo from "./VehicleInfo";
 import ItemAddressStep from "./AddItemSteps";
 import { validateAddress, validateVehicleInfo } from "../OrderUtils";
-import { FormFieldType, ORDER_ITEM } from "../AddOrder/FormField";
+import { FormFieldType } from "../AddOrder/FormField";
 import { getAddress } from "../OrderUtils";
 
 // ─────────────────────────────────────────────────────────────────────────────
 export default function AddOrderItem({
   orderOrigin,
   orderDestination,
-  initialData,
+
   onSave,
   onClose,
+  isLoading = false,
 }: {
-  initialData: FormFieldType["order_items"][number] | null;
   onSave: (item: FormFieldType["order_items"][number]) => void;
   onClose: () => void;
   orderOrigin: any;
   orderDestination: any;
+  isLoading?: boolean;
 }) {
-  console.log("order origin", orderOrigin);
-  console.log("order dest", orderDestination);
-  const [draft, setDraft] = useState(initialData ?? ORDER_ITEM);
-  console.log("order item", draft);
+  const [draft, setDraft] = useState({});
 
   const steps: FlowStep[] = [
     {
@@ -82,6 +80,7 @@ export default function AddOrderItem({
             onSubmit={async () => onSave(draft)}
             submitLabel="Add Item"
             contentWidth="col-12"
+            isSubmitting={isLoading}
           />
         </SectionCard>
       </div>

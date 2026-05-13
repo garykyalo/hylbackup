@@ -1,3 +1,4 @@
+// EditItemModal.tsx
 import {
   SectionCard,
   SecondaryButton,
@@ -7,6 +8,8 @@ import { DIMENSION_FIELDS, ITEM_FIELDS } from "../AddOrder/FormField";
 import AddressBlock from "../AddOrder/AddressBlock";
 import VehicleInfo from "./VehicleInfo";
 import { useState } from "react";
+import { useAction } from "../../../../../Helpers/utils";
+import { sliceItemData } from "./itemUtils";
 
 export const VEHICLE_KEYS = [
   "id",
@@ -20,27 +23,37 @@ export const VEHICLE_KEYS = [
 export default function EditItemModal({
   onClose,
   tab,
-  data,
-  onSave,
+  item,
 }: {
   onClose: () => void;
   tab: "vehicle" | "origin" | "destination";
-  data: any;
-  onSave: (data: any) => Promise<void>;
+
+  item: any;
 }) {
-  console.log(" editing data", data);
-  const [form, setForm] = useState(data);
-  const [isLoading, setIsLoading] = useState(false);
+  const [form, setForm] = useState<any>(sliceItemData(item, tab));
+  const { handleAction, loadingAction } = useAction(["orders"]);
+  const isLoading = loadingAction === "save";
 
   const handleSave = async () => {
-    setIsLoading(true);
-    try {
-      await onSave(form);
-    } catch (err) {
-      throw err;
-    } finally {
-      setIsLoading(false);
+    let payload = form;
+
+    if (tab !== "vehicle") {
+      payload = {
+        id: item.id,
+        order_id: item.order_id,
+        [tab]: form.address,
+        [`${tab}_contact`]: form.contact,
+        [`${tab}_phone`]: form.phone,
+      };
+    } else {
+      payload.id = item.id;
+      payload.order_id = item.order_id;
     }
+
+    const action =
+      tab === "vehicle" ? "edit_order_item" : "edit_order_item_address";
+    await handleAction(action, payload, "save");
+    onClose();
   };
 
   return (

@@ -26,6 +26,7 @@ export default function DocumentCard({
       badge: W9Badge,
       dateLabel: "W-9 Receive Date",
       filePath: carrier?.w9?.file_path,
+      fileName: carrier?.w9?.file_name,
     },
     coi: {
       label: "Certificate of Insurance",
@@ -34,6 +35,7 @@ export default function DocumentCard({
       badge: CoiBadge,
       dateLabel: "COI expiry Date",
       filePath: carrier?.coi?.file_path,
+      fileName: carrier?.coi?.file_name,
     },
     agreement: {
       label: "Contract",
@@ -42,6 +44,7 @@ export default function DocumentCard({
       badge: AgreementBadge,
       dateLabel: "agreement Expiry",
       filePath: carrier?.agreement?.file_path,
+      fileName: carrier?.agreement?.file_name,
     },
   } as const;
 
@@ -55,6 +58,7 @@ export default function DocumentCard({
     dateLabel,
     pathKey,
     filePath,
+    fileName,
   } = docConfig[type as DocType];
   //─────────────────────────────────────────────────────────────────────
   const [showUpload, setShowUpload] = useState(!filePath);
@@ -63,7 +67,7 @@ export default function DocumentCard({
   const handleDownloadFile = async () => {
     setDownloadingFile(true);
     try {
-      await handleDownload(filePath, `HYL_${carrier.usdot}_${label}`);
+      await handleDownload(filePath, fileName);
     } finally {
       setDownloadingFile(false);
     }
@@ -116,15 +120,17 @@ export default function DocumentCard({
               <i className="bi bi-download" />
               {downloadingFile ? "Downloading..." : "Download"}
             </button>
-            <button
-              className="btn btn-sm flex-fill d-flex align-items-center justify-content-center gap-2"
-              style={{ fontSize: 12, border: "0.5px solid #dee2e6" }}
-              onClick={() => setShowUpload(true)}
-              disabled={showUpload}
-            >
-              <i className="bi bi-upload" />
-              Upload New
-            </button>
+            {pathKey !== "agreement" && (
+              <button
+                className="btn btn-sm flex-fill d-flex align-items-center justify-content-center gap-2"
+                style={{ fontSize: 12, border: "0.5px solid #dee2e6" }}
+                onClick={() => setShowUpload(true)}
+                disabled={showUpload}
+              >
+                <i className="bi bi-upload" />
+                Upload New
+              </button>
+            )}
           </div>
         )}
 
