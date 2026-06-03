@@ -64,7 +64,7 @@ export const getOrderColumns = (navigate: any) => [
     ),
   },
   {
-    header: "RateCon Status",
+    header: "CARRIER Status",
     render: (order: any) => (
       <OrderStatusBadge
         status={order.ratecon_agreement?.status ?? "Not Sent"}

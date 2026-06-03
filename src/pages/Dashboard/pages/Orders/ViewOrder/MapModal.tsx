@@ -7,16 +7,23 @@ export default function MapModal({
   order: any;
   onClose: () => void;
 }) {
+  console.log("order", order);
   const mapRef = useRef<HTMLDivElement>(null);
   const [mapReady, setMapReady] = useState(false);
-  const cache = order?.route_cache;
+  const cache = order?.route;
   const distanceMiles = cache?.distance_km
     ? Math.round(cache.distance_km * 0.621371)
     : null;
 
   useEffect(() => {
     if (!cache || !mapRef.current) return;
-    const { origin, destination, intermediates, encoded_polyline } = cache;
+    const { encoded_polyline } = cache;
+    const origin = { lat: order.origin.lat, lng: order.origin.lng };
+    const destination = {
+      lat: order.destination.lat,
+      lng: order.destination.lng,
+    };
+    const intermediates = cache.stops ?? [];
     const stops = [origin, ...intermediates, destination];
 
     const map = new google.maps.Map(mapRef.current, {

@@ -22,9 +22,10 @@ export const useOrdersContext = createQuery(
 );
 
 export const useOrderById = (orderid: string) => {
-  const { data: orders = [], isLoading } = useOrdersContext();
+  const { data: orders = [], isLoading, isFetched } = useOrdersContext();
   return {
     order: orders.find((o: any) => String(o.id) === String(orderid)),
     isLoading,
+    isFetched,
   };
 };

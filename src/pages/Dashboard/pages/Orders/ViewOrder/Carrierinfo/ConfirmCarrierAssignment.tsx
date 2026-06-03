@@ -22,6 +22,7 @@ export type CarrierAssignmentPayload = {
   eta_pickup: string;
   eta_delivery: string;
   trailer_type: string;
+  ratecon_special_terms: string;
 };
 
 export default function ConfirmCarrierAssignment({
@@ -38,6 +39,7 @@ export default function ConfirmCarrierAssignment({
   const [etaPickup, setEtaPickup] = useState("");
   const [etaDelivery, setEtaDelivery] = useState("");
   const [trailerType, setTrailerType] = useState("");
+  const [rateconSpecialTerms, setRateconSpecialTerms] = useState("");
   const { orderid } = useParams();
   const { order } = useOrderById(orderid!);
 
@@ -51,6 +53,7 @@ export default function ConfirmCarrierAssignment({
       eta_pickup: etaPickup,
       eta_delivery: etaDelivery,
       trailer_type: trailerType,
+      ratecon_special_terms: rateconSpecialTerms,
     };
     onAssign(payload);
   };
@@ -110,7 +113,7 @@ export default function ConfirmCarrierAssignment({
       </div>
 
       {/* Trailer type pills */}
-      <div className="mb-4">
+      <div className="mb-3">
         <label className="form-label" style={{ fontSize: "12px" }}>
           Trailer Type
         </label>
@@ -138,6 +141,21 @@ export default function ConfirmCarrierAssignment({
             );
           })}
         </div>
+      </div>
+
+      {/* RateCon special terms */}
+      <div className="mb-4">
+        <label className="form-label" style={{ fontSize: "12px" }}>
+          Special Terms{" "}
+        </label>
+        <textarea
+          className="form-control form-control-sm"
+          rows={3}
+          placeholder=""
+          value={rateconSpecialTerms}
+          onChange={(e) => setRateconSpecialTerms(e.target.value)}
+          style={{ fontSize: "13px", resize: "vertical" }}
+        />
       </div>
 
       {/* Actions */}

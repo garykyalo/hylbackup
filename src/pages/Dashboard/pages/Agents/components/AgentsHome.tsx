@@ -13,6 +13,7 @@ export default function AgentsHome() {
 
   // ───────────────────────────────────────────────────────────────
   const { data: rawAgents = [] } = useAgentsContext();
+
   const statusOrder: Record<string, number> = {
     active: 0,
     pending: 1,

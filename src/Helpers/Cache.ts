@@ -10,12 +10,13 @@ export const createQuery =
   ) =>
   () => {
     const args = getArgs?.();
-    const { data, isLoading } = useQuery({
+    const { data, isLoading, isFetched } = useQuery({
+      // ← add isFetched
       queryKey: getArgs ? [...queryKey, args] : queryKey,
       queryFn: () => queryFn(args),
       staleTime,
       enabled: getArgs ? !!args : true,
     });
-    return { data, isLoading };
+    return { data, isLoading, isFetched };
   };
 //── update Cache ───────────────────────────────────────────────────────

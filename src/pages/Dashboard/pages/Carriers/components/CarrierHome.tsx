@@ -63,7 +63,7 @@ export default function CarrierHome() {
         </div>
       )}
       {/* Filter */}
-      <div className="flex items-center justify-center gap-2 p-4 bg-[#eef0f3] border-b">
+      <div className="d-flex align-items-center justify-content-center gap-2 p-4 border-bottom">
         <span className="text-[11px] uppercase text-gray-500">Search</span>
         <input
           className="form-control rounded-full text-gray-600"

@@ -1,6 +1,5 @@
-import { useNavigate, useParams } from "react-router-dom";
-import { useOrderById } from "../../../../../Helpers/Orders";
-import { DataState } from "../../../components/LoadState";
+import { useNavigate } from "react-router-dom";
+
 import { SecondaryButton } from "../../../components/UIElements";
 import { useAction } from "../../../../../Helpers/utils";
 
@@ -13,18 +12,13 @@ const formatDate = (date?: string) => {
   });
 };
 
-export default function OrderHeader() {
+export default function OrderHeader({ order }: { order: any }) {
   const navigate = useNavigate();
-  const { orderid } = useParams();
-  const { order, isLoading } = useOrderById(orderid!);
+
   const { handleAction, loadingAction } = useAction(["orders"]);
   const isDuplicating = loadingAction === "duplicate";
 
-  if (isLoading || !order)
-    return (
-      <DataState isLoading={isLoading || !order} data={null} title="Order" />
-    );
-
+  if (!order) return;
   const handleDuplicate = async () => {
     const result = await handleAction(
       "duplicate_order",

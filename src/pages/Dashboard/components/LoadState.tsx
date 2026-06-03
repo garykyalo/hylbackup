@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 export function DataState({
   isLoading,
   data,
@@ -7,10 +8,20 @@ export function DataState({
   data: unknown;
   title: string;
 }) {
-  if (isLoading)
-    return <div className="text-muted p-3">Loading {title} ...</div>;
+  const [ready, setReady] = useState(false);
 
-  if (!data) return <div className="text-danger p-3">{title} not found.</div>;
+  useEffect(() => {
+    if (!data) {
+      const t = setTimeout(() => setReady(true), 2); // wait 300ms before showing "not found"
+      return () => clearTimeout(t);
+    }
+    setReady(false);
+  }, [data]);
+
+  if (isLoading || !ready)
+    return <div className="text-muted p-3">Loading {title}...</div>;
+
+  if (!data) return <div className="text-muted p-3">Hold on ...</div>;
 
   return null;
 }

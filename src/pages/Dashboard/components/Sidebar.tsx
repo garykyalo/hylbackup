@@ -3,11 +3,6 @@ import { useAuth } from "../../Auth/AuthContext";
 import { supabase } from "../../../Helpers/supabase";
 import { getInitials } from "../../../Helpers/format";
 
-interface SidebarProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
-
 const NavItem = ({
   item,
   isActive,
@@ -20,18 +15,20 @@ const NavItem = ({
   <Link
     to={item.path}
     onClick={onClose}
-    className={`flex items-center gap-4 px-5 py-3 transition-colors ${
-      isActive
-        ? "bg-[var(--wa-gray-bg)] text-[var(--wa-blue)] border-r-4 border-[var(--wa-blue)]"
-        : "text-[var(--wa-text-primary)] hover:bg-[var(--wa-gray-bg)]"
-    }`}
+    className={`sidebar-nav-item ${isActive ? "active" : ""}`}
   >
     <i className={item.icon}></i>
-    <span className="font-medium">{item.label}</span>
+    <span>{item.label}</span>
   </Link>
 );
 
-export default function Sidebar({ isOpen, onClose }: SidebarProps) {
+export default function Sidebar({
+  isOpen,
+  onClose,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+}) {
   const location = useLocation();
   const navigate = useNavigate();
   const { profile } = useAuth();
@@ -63,16 +60,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   return (
     <>
-      {isOpen && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
-          onClick={onClose}
-        />
-      )}
+      {isOpen && <div className="sidebar-overlay" onClick={onClose} />}
 
       <div className={`sidebar-container ${isOpen ? "open" : ""}`}>
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[var(--wa-border)]">
+        <div className="px-4 py-3 border-bottom">
           <img
             src="/Logo-HYL-Color-Hori-web.png"
             alt="HYL Logistics"
@@ -98,7 +90,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           <Link
             to="/dashboard/profile"
             onClick={onClose}
-            className="d-flex align-items-center justify-content-between px-2 py-2 rounded-lg text-decoration-none"
+            className="d-flex align-items-center justify-content-between px-2 py-2 rounded text-decoration-none"
             style={{ background: "#f8fafc", border: "0.5px solid #e5e7eb" }}
           >
             <div
@@ -119,7 +111,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 overflow-y-auto py-2">
+        <nav className="flex-grow-1 overflow-auto py-2">
           {menuItems.map((item) => (
             <NavItem
               key={item.path}
@@ -130,7 +122,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           ))}
           {profile?.role === "admin" && (
             <>
-              <hr className="mx-3 my-1" style={{ borderColor: "#080808" }} />
+              <hr className="mx-3 my-1" style={{ borderColor: "#e0e0e0" }} />
               {adminItems.map((item) => (
                 <NavItem
                   key={item.path}
@@ -144,11 +136,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         </nav>
 
         {/* Logout */}
-        <div className="border-t border-[var(--wa-border)] p-4">
-          <button
-            onClick={logout}
-            className="flex items-center gap-3 w-full px-4 py-2 text-[var(--wa-text-secondary)] hover:bg-[var(--wa-gray-bg)] rounded-lg transition-colors"
-          >
+        <div className="border-top p-3">
+          <button onClick={logout} className="sidebar-logout">
             <i className="bi bi-box-arrow-right"></i>
             <span>Logout</span>
           </button>

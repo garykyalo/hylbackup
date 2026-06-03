@@ -74,6 +74,7 @@ export default function EditAgentModal({
     const action = isEdit ? "edit_agent" : "send_invite";
     const loading = isEdit ? "saving" : "sending";
     const cache = isEdit ? "update" : "add";
+    console.log("form", form);
 
     await handleAction(action, form, loading, cache);
     invalidate(["teams"]);
@@ -123,7 +124,7 @@ export default function EditAgentModal({
                         className="form-select form-select-sm"
                         value={form[key] ?? ""}
                         onChange={(e) => handleChange(key, e.target.value)}
-                        required
+                        required={key !== "team_id"}
                       >
                         <option value="" disabled>
                           Select...

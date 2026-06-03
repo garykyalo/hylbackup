@@ -42,7 +42,9 @@ export default function OrderForm({ mode }: { mode: string }) {
     try {
       const result = await handleAction("add_order", form, "submit", "add");
       navigate(`/dashboard/orders/${result.id}`);
-    } catch (err: any) {}
+    } catch (err: any) {
+      throw err;
+    }
   };
 
   // ── Steps ──────────────────────────────────────────────────────────────────

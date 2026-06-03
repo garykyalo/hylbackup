@@ -22,33 +22,37 @@ export default function OrdersHome() {
     ? orders.filter(
         (o: any) =>
           o.id?.toString().includes(search) ||
-          o.shippers?.name?.toLowerCase().includes(search.toLowerCase()),
+          o.client?.name?.toLowerCase().includes(search.toLowerCase()),
       )
     : orders.filter((o: any) => {
         const inRange =
           !range || (o.created_at >= range.start && o.created_at < range.end);
-        const inAgent = !agent || o.agents?.name === agent;
+        const inAgent = !agent || o.agent?.name === agent;
         return inRange && inAgent;
       });
+  console.log("orders", orders[0]);
+  // Reusable function
+  const getDate = (dateString: any) => dateString?.split("T")[0] ?? "-";
 
   // ──────── Download file───────────────────────────────────────────────────────────────
   const handleExport = () => {
     const exportOrders: Record<string, any>[] = filteredOrders.map(
       (o: any) => ({
         "Order Creation Date": o.created_at?.slice(0, 10),
-        "Ratecon  Status": o.ratecon_agreement?.status || "not sent",
+        "Carrier  Status": o.ratecon_agreement?.status || "not sent",
         "Shipper  Status": o.shipper_agreement?.status || "not sent",
-        "Order Number": o.order_number,
-        "Client Name": o.shippers?.name,
-        "Agent Name": o.agents?.name,
-        "Carrier Name": o.carriers?.carrier_name,
+        "Order Number": `HYL-${o.id}`,
+        "Client Name": o.client?.name,
+        "Agent Name": o.agent?.name,
+        "Carrier Name": o.carrier?.carrier_name,
         "Total Tariff": o.total_tariff,
         "Carrier Pay": o.carrier_pay,
         "Broker Fee": o.broker_fee,
-        "Pickup Date": o.eta_pickup,
-        "Delivery Date": o.eta_delivery,
-        "Dispatch Date": o.dispatch_date,
+        "Pickup Date": getDate(o.eta_pickup),
+        "Delivery Date": getDate(o.eta_delivery),
+        "Dispatch Date": getDate(o.dispatch_date),
         "Commission Paid": o.commission_paid ? "Yes" : "No",
+        "Invoice Number": o.qb_invoice_number,
       }),
     );
 

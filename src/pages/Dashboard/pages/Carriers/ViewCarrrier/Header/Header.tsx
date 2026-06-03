@@ -11,6 +11,7 @@ export default function ViewHeader() {
   const { carrier, isLoading } = useCarrierByUsdot(usdot!);
   if (isLoading) return null;
   if (!carrier) return <p className="text-muted p-3">Carrier not found.</p>;
+  console.log("carrier", carrier);
 
   return (
     <>

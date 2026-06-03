@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 // ────────────────────────────────────────────────────────────────
 export const useAgentsContext = () => {
   const { profile } = useAuth();
+
   return useQuery({
     queryKey: ["agents"],
     queryFn: async () => {
@@ -17,6 +18,7 @@ export const useAgentsContext = () => {
       if (error) throw new Error(error.message);
       return data;
     },
+
     staleTime: Infinity,
     enabled: !!profile,
   });

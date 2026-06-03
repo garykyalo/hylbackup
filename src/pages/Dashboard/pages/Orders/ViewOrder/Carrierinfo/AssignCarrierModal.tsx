@@ -5,8 +5,7 @@ import { useCarriersContext } from "../../../../../../Helpers/Carriers";
 const isEligible = (c: any) => {
   const isApproved = c.status === "approved";
   const hasW9 = !!c.w9;
-  const hasValidCoi =
-    c.coi?.status === "approved" && new Date(c.coi.expires_at) > new Date();
+  const hasValidCoi = !!c.coi && new Date(c.coi.expires_at) > new Date();
   const hasSigned =
     c.agreement?.status === "signed" &&
     new Date(c.agreement.expires_at) > new Date();
@@ -25,6 +24,7 @@ export default function AssignCarrierModal({
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<any>(null);
   const { data: carriers = [] } = useCarriersContext();
+  console.log("carriers", carriers);
 
   const filtered = (carriers as any[])
     .filter(isEligible)
@@ -32,6 +32,7 @@ export default function AssignCarrierModal({
       c.carrier_name?.toLowerCase().includes(search.toLowerCase()),
     );
 
+  console.log("filtered carriers", filtered);
   return (
     <div
       className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"

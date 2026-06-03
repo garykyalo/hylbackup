@@ -52,18 +52,10 @@ export default function ActionButtons() {
   const handleUnblacklist = () =>
     handleAction("unblacklist", { carrier_id: carrier.id }, "unblacklisting");
 
-  // ─────────────── Handle Carrier Agreement ──────────────────────────────────────────
-  const agreementExpired =
-    carrier?.agreement && new Date(carrier.agreement.expires_at) < new Date();
-
-  const coiValidAndApproved =
-    carrier?.coi?.status === "approved" &&
-    new Date(carrier.coi.expires_at) > new Date();
-
   // ─────────────── Handle   request approval ──────────────────────────────────────────
 
   const canRequestApproval =
-    user?.role === "agent" &&
+    user?.role !== "admin" &&
     !!carrier?.w9?.file_path &&
     !!carrier?.coi?.file_path &&
     carrier?.coi?.status === "uploaded" &&

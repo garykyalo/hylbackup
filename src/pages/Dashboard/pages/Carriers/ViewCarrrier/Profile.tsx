@@ -10,6 +10,7 @@ export default function CarrierProfile({}) {
   // ─────────────────────────────────────────────────────────────────────
   const { usdot } = useParams();
   const { carrier, isLoading } = useCarrierByUsdot(usdot!);
+  const [showAgreementPrompt, setShowAgreementPrompt] = useState(false);
 
   const [editingSection, setEditingSection] = useState<
     "company" | "address" | null
@@ -66,6 +67,7 @@ export default function CarrierProfile({}) {
       await handleAction(action, { id: carrier.id, ...fields }, "saving");
       setEditingSection(null);
       setError("");
+      setShowAgreementPrompt(true);
     } catch (err: any) {
       if (err.message === "INVALID_ADDRESS") {
         setError(
@@ -73,6 +75,16 @@ export default function CarrierProfile({}) {
         );
       }
     }
+  };
+  console.log("show", showAgreementPrompt);
+  // ── Render helper ─────────────────────────────────────────────────────────
+  const handleSend = async () => {
+    await handleAction(
+      "send_agreement",
+      { agreement_type: "carrier_agreement", carrier_id: carrier.id },
+      "send",
+    );
+    setShowAgreementPrompt(false);
   };
 
   // ── Render helper ─────────────────────────────────────────────────────────
@@ -110,6 +122,34 @@ export default function CarrierProfile({}) {
   // ─────────────────────────────────────────────────────────────────────────
   return (
     <div className="row g-3">
+      <div className="col-12">
+        {showAgreementPrompt && (
+          <div
+            className="d-flex align-items-center justify-content-between px-3 py-2 rounded"
+            style={{ background: "#fff8e1", border: "0.5px solid #f5c842" }}
+          >
+            <span style={{ fontSize: "13px", color: "#7a5c00" }}>
+              Carrier details have been updated. Would you like to send a new
+              carrier agreement?
+            </span>
+            <div className="d-flex gap-2">
+              <button
+                className="btn btn-sm btn-warning"
+                onClick={handleSend}
+                disabled={loadingAction === "send"}
+              >
+                {loadingAction === "send" ? "Sending..." : "Yes, send"}
+              </button>
+              <button
+                className="btn btn-sm btn-outline-secondary"
+                onClick={() => setShowAgreementPrompt(false)}
+              >
+                Not now
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
       {/* Company Info */}
       <div className="col-12 col-lg-6">
         <SectionCard
@@ -130,7 +170,6 @@ export default function CarrierProfile({}) {
           {renderFields(companyFields, "company")}
         </SectionCard>
       </div>
-
       {/* Address */}
       <div className="col-12 col-lg-6">
         <SectionCard

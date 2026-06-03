@@ -15,6 +15,7 @@ import TariffInfo from "./ViewOrder/TarrifInfo";
 import { useOrderById } from "../../../../Helpers/Orders";
 import { useAction } from "../../../../Helpers/utils";
 import TeamInfo from "./ViewOrder/TeamInfo";
+import OrderNotes from "./ViewOrder/OrderNotes";
 
 export default function ViewOrder() {
   const { orderid } = useParams();
@@ -34,7 +35,7 @@ export default function ViewOrder() {
   //─────────────────────────────────────────────────────────────────────────────────────────
   return (
     <>
-      <OrderHeader />
+      <OrderHeader order={order} />
       <div className="row g-3">
         {/* ── LEFT COLUMN ── */}
         <div className="col-12 col-lg-8">
@@ -62,6 +63,7 @@ export default function ViewOrder() {
         {/* ── FULL WIDTH ── */}
         <div className="col-12">
           <ViewOrderItems order={order} />
+          <OrderNotes order={order} />
         </div>
       </div>
     </>
